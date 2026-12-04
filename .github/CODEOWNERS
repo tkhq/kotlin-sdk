@@ -1,0 +1,12 @@
+# CI workflows and this file.
+/.github/workflows/ @tkhq/dependency-reviewers
+/.github/CODEOWNERS @tkhq/dependency-reviewers
+
+# Build and publish config that CI runs: Gradle wrapper, version catalog,
+# root build and settings scripts, and `buildSrc`.
+/gradlew @tkhq/dependency-reviewers
+/gradle/ @tkhq/dependency-reviewers
+/gradle.properties @tkhq/dependency-reviewers
+/build.gradle.kts @tkhq/dependency-reviewers
+/settings.gradle.kts @tkhq/dependency-reviewers
+/buildSrc/ @tkhq/dependency-reviewers
