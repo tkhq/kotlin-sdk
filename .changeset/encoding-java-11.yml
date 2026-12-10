@@ -1,0 +1,5 @@
+packages:
+  encoding: patch
+  crypto: patch
+changelog: |-
+  `encoding` is now published as Java 11 bytecode. Version 1.0.0 was compiled to Java 24 (class file 68), so it failed to load on Java 17 and 21 with `UnsupportedClassVersionError`, for example in Android JVM unit tests. The source has targeted Java 11 since #87, but `encoding` was not released after that. `crypto` is republished so that it depends on the fixed `encoding`.
