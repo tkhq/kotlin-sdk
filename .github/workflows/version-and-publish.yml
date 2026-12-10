@@ -1,14 +1,12 @@
 name: Tag Release Branch, and Publish (Kotlin)
 
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches:
       - main
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 env:
   # Make Gradle a bit chattier/faster and show stacktraces if needed
@@ -17,8 +15,34 @@ env:
   CI: "true"
 
 jobs:
+  # Outputs the head branch of the `release/` PR merged as `GITHUB_SHA`, or "" for other pushes.
+  release-pr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      head_ref: ${{ steps.lookup.outputs.head_ref }}
+    steps:
+      - name: Find release PR
+        id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          filter="[.[] | select(.merged_at != null and .merge_commit_sha == \"${GITHUB_SHA}\" and .base.ref == \"main\" and .head.repo.full_name == \"${GITHUB_REPOSITORY}\" and (.head.ref | startswith(\"release/\")))][0].head.ref // \"\""
+
+          result=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq "${filter}")
+
+          if [[ -z "${result}" ]]; then
+            echo "No merged release PR for ${GITHUB_SHA}; nothing to release."
+          fi
+
+          echo "head_ref=${result}" >> "$GITHUB_OUTPUT"
+
   build:
-    if: github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/v')
+    needs: release-pr
+    if: needs.release-pr.outputs.head_ref != ''
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.extract-version.outputs.version }}
@@ -27,7 +51,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
-          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
 
       - name: Set up Java
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
@@ -46,7 +70,7 @@ jobs:
           yes | sdkmanager --licenses || true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 #v4.4.4
+        uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
       - name: Bump Gradle/JVM memory
         run: |
@@ -60,8 +84,10 @@ jobs:
 
       - name: Extract version from branch name
         id: extract-version
+        env:
+          HEAD_REF: ${{ needs.release-pr.outputs.head_ref }}
         run: |
-          VERSION="${GITHUB_HEAD_REF#release/}"
+          VERSION="${HEAD_REF#release/}"
 
           if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Version does not match expected format vX.X.X (got: $VERSION)"
@@ -70,6 +96,28 @@ jobs:
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Extracted version: $VERSION"
+
+      # An existing `VERSION` tag must point at `GITHUB_SHA`.
+      - name: Check release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.extract-version.outputs.version }}
+        run: |
+          set -euo pipefail
+          err="${RUNNER_TEMP}/tag-lookup.err"
+          if ref=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${VERSION}" --jq '[.object.type, .object.sha] | @tsv' 2>"$err"); then
+            read -r type sha <<< "$ref"
+            if [[ "$type" == "tag" ]]; then
+              sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" --jq .object.sha)
+            fi
+            if [[ "$sha" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag ${VERSION} points at ${sha}, not ${GITHUB_SHA}"
+              exit 1
+            fi
+          elif ! grep -q 'HTTP 404' "$err"; then
+            cat "$err" >&2
+            exit 1
+          fi
 
       - name: Build (sanity)
         run: |
@@ -86,11 +134,14 @@ jobs:
     needs: build
     runs-on:
       group: package-deploy
+    # Deploys only from `main`.
     environment: production
 
     steps:
       - name: Checkout release branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Set up Java
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
@@ -202,12 +253,15 @@ jobs:
     name: Publish GitHub release
     needs: [build, publish]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Create GitHub release
         uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631 # v2.2.2
         with:
           tag_name: ${{ needs.build.outputs.version }}
+          target_commitish: ${{ github.sha }}
           name: Release ${{ needs.build.outputs.version }}
           generate_release_notes: true
           draft: false
