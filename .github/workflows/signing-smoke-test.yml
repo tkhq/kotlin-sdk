@@ -1,0 +1,112 @@
+# Signs the SDK with the real CI signing secrets and verifies every signature
+# against the public key on keys.openpgp.org. Publishes to Maven Local only:
+# nothing is uploaded to Sonatype / Maven Central. Do not merge.
+name: signing-smoke-test
+
+on:
+  push:
+    branches: [andrew/signing-smoke-test]
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.workers.max=2"
+  CI: "true"
+  CENTRAL_RELEASE: "true" # makes build.gradle.kts require signing; no Central task is run
+  KEY_FPR: B9AF0D750809B7A308142AE4C66031ABC6FF180B
+  SUBKEY_FPR: 68251D1A3AF6D342FDA3F1D693338ABF292608B2
+
+jobs:
+  sign-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "24"
+
+      - name: Set up Android SDK (cmdline)
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+
+      - name: Install Android platforms/build-tools
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" || true
+          yes | sdkmanager --licenses || true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+
+      - name: Bump Gradle/JVM memory (same as publish workflow)
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+            org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError
+            org.gradle.parallel=false
+            org.gradle.workers.max=1
+            org.gradle.caching=true
+          EOF
+
+      - name: Import GPG signing subkey (same as publish workflow)
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          test -n "$GPG_PRIVATE_KEY" || { echo "Missing GPG_PRIVATE_KEY secret"; exit 1; }
+          mkdir -p ~/.gnupg
+          chmod 700 ~/.gnupg
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          echo "use-agent" >> ~/.gnupg/gpg.conf
+          echo "pinentry-mode loopback" >> ~/.gnupg/gpg.conf
+          echo "allow-loopback-pinentry" >> ~/.gnupg/gpg-agent.conf
+          gpgconf --reload gpg-agent
+          # Metadata only. Expect "sec#" (no primary secret) and one ssb ending 292608B2.
+          gpg --list-secret-keys --keyid-format LONG
+
+      - name: Configure Gradle signing (same as publish workflow)
+        env:
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          {
+            echo "signing.gnupg.executable=gpg"
+            echo "signing.gnupg.keyName=$GPG_FINGERPRINT"
+            echo "signing.gnupg.passphrase=$GPG_PASSPHRASE"
+          } >> ~/.gradle/gradle.properties
+
+      - name: Build and sign to Maven Local (no upload)
+        run: ./gradlew --no-daemon :packages:sdk-kotlin:publishToMavenLocal --stacktrace
+
+      - name: Verify every signature against keys.openpgp.org
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          # Public key only, fetched from the keyserver: the same check Maven Central does.
+          curl -fsSL "https://keys.openpgp.org/vks/v1/by-fingerprint/$KEY_FPR" | gpg --batch --import
+          n=0
+          while IFS= read -r -d '' sig; do
+            if gpg --batch --status-fd 1 --verify "$sig" "${sig%.asc}" 2>/dev/null \
+                 | grep -q "^\[GNUPG:\] VALIDSIG $SUBKEY_FPR "; then
+              echo "ok   ${sig#$HOME/.m2/repository/}"
+              n=$((n+1))
+            else
+              echo "FAIL ${sig#$HOME/.m2/repository/}"
+              exit 1
+            fi
+          done < <(find ~/.m2/repository/com/turnkey -name '*.asc' -print0)
+          test "$n" -gt 0 || { echo "FAIL: no signatures were produced"; exit 1; }
+          echo "OK: $n signatures verified with subkey $SUBKEY_FPR against keys.openpgp.org"
+
+      - name: Clean up
+        if: always()
+        run: |
+          rm -rf ~/.gnupg
+          sed -i -E '/^[[:space:]]*signing\.gnupg\./d' ~/.gradle/gradle.properties || true
