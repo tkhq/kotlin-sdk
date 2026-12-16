@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.0.2 — 2026-11-12
+## 1.0.2 — 2026-12-15
 ### Patch Changes
 - Bouncy Castle (`bcprov-jdk15to18`) is updated from 1.82 to 1.86. Version 1.82 is affected by GHSA-j295-77c3-9frf, GHSA-9pwp-9qqc-pr26 and GHSA-574f-3g2m-x479, which dependency scanners report as critical. `crypto` and `stamper` use Bouncy Castle directly; `http` and `sdk-kotlin` get it through `stamper`.
+- `encoding` is now published as Java 11 bytecode. Version 1.0.0 was compiled to Java 24 (class file 68), so it failed to load on Java 17 and 21 with `UnsupportedClassVersionError`, for example in Android JVM unit tests. The source has targeted Java 11 since #87, but `encoding` was not released after that. `crypto` is republished so that it depends on the fixed `encoding`.
 
 ## 1.0.1 — 2026-06-04
 ### Patch Changes

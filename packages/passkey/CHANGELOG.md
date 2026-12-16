@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 — 2026-12-15
+### Patch Changes
+- Updated dependencies:
+  - `com.turnkey.encoding@v1.0.1` (published as Java 11 bytecode; 1.0.0 was compiled to Java 24 and failed to load on Java 17 and 21 with `UnsupportedClassVersionError`)
+  - `com.turnkey.types@v2.2.0`
+
 ## 1.0.3 — 2026-06-04
 ### Patch Changes
 - Dependency bump

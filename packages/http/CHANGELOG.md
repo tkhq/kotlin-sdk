@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.3.0 — 2026-11-12
+## 2.3.0 — 2026-12-15
 ### Patch Changes
 - Bouncy Castle (`bcprov-jdk15to18`) is updated from 1.82 to 1.86. Version 1.82 is affected by GHSA-j295-77c3-9frf, GHSA-9pwp-9qqc-pr26 and GHSA-574f-3g2m-x479, which dependency scanners report as critical. `crypto` and `stamper` use Bouncy Castle directly; `http` and `sdk-kotlin` get it through `stamper`.
 - Activity polling now queries the organization the activity belongs to. Previously `get_activity` polls used the client's configured `organizationId`, so polling an activity submitted to a different organization (for example a sub-organization) could fail.
