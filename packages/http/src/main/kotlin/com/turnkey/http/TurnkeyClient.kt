@@ -19,12 +19,16 @@ import com.turnkey.types.ProxyTGetWalletKitClientParamsBody
 import com.turnkey.types.ProxyTGetWalletKitClientParamsResponse
 import com.turnkey.types.ProxyTGetWalletKitConfigBody
 import com.turnkey.types.ProxyTGetWalletKitConfigResponse
+import com.turnkey.types.ProxyTInitOAuth2AuthenticateV2Body
+import com.turnkey.types.ProxyTInitOAuth2AuthenticateV2Response
 import com.turnkey.types.ProxyTInitOtpBody
 import com.turnkey.types.ProxyTInitOtpResponse
 import com.turnkey.types.ProxyTInitOtpV2Body
 import com.turnkey.types.ProxyTInitOtpV2Response
 import com.turnkey.types.ProxyTOAuth2AuthenticateBody
 import com.turnkey.types.ProxyTOAuth2AuthenticateResponse
+import com.turnkey.types.ProxyTOAuth2AuthenticateV2Body
+import com.turnkey.types.ProxyTOAuth2AuthenticateV2Response
 import com.turnkey.types.ProxyTOAuthLoginBody
 import com.turnkey.types.ProxyTOAuthLoginResponse
 import com.turnkey.types.ProxyTOtpLoginBody
@@ -41,6 +45,8 @@ import com.turnkey.types.ProxyTVerifyOtpBody
 import com.turnkey.types.ProxyTVerifyOtpResponse
 import com.turnkey.types.ProxyTVerifyOtpV2Body
 import com.turnkey.types.ProxyTVerifyOtpV2Response
+import com.turnkey.types.ProxyTVerifyOtpV3Body
+import com.turnkey.types.ProxyTVerifyOtpV3Response
 import com.turnkey.types.ProxyTVerifyWalletAuthenticatorBody
 import com.turnkey.types.ProxyTVerifyWalletAuthenticatorResponse
 import com.turnkey.types.TApproveActivityBody
@@ -65,6 +71,8 @@ import com.turnkey.types.TCreateFiatRampCredentialBody
 import com.turnkey.types.TCreateFiatRampCredentialResponse
 import com.turnkey.types.TCreateInvitationsBody
 import com.turnkey.types.TCreateInvitationsResponse
+import com.turnkey.types.TCreateIpAllowlistsBody
+import com.turnkey.types.TCreateIpAllowlistsResponse
 import com.turnkey.types.TCreateMfaPolicyBody
 import com.turnkey.types.TCreateMfaPolicyResponse
 import com.turnkey.types.TCreateOauth2CredentialBody
@@ -123,6 +131,8 @@ import com.turnkey.types.TDeleteFiatOnRampCredentialBody
 import com.turnkey.types.TDeleteFiatOnRampCredentialResponse
 import com.turnkey.types.TDeleteInvitationBody
 import com.turnkey.types.TDeleteInvitationResponse
+import com.turnkey.types.TDeleteIpAllowlistsBody
+import com.turnkey.types.TDeleteIpAllowlistsResponse
 import com.turnkey.types.TDeleteMfaPolicyBody
 import com.turnkey.types.TDeleteMfaPolicyResponse
 import com.turnkey.types.TDeleteOauth2CredentialBody
@@ -323,6 +333,8 @@ import com.turnkey.types.TInitImportSecretsBody
 import com.turnkey.types.TInitImportSecretsResponse
 import com.turnkey.types.TInitImportWalletBody
 import com.turnkey.types.TInitImportWalletResponse
+import com.turnkey.types.TInitOauth2AuthenticateBody
+import com.turnkey.types.TInitOauth2AuthenticateResponse
 import com.turnkey.types.TInitOtpAuthBody
 import com.turnkey.types.TInitOtpAuthResponse
 import com.turnkey.types.TInitOtpBody
@@ -343,6 +355,8 @@ import com.turnkey.types.TListEthTransactionHistoryBody
 import com.turnkey.types.TListEthTransactionHistoryResponse
 import com.turnkey.types.TListFiatOnRampCredentialsBody
 import com.turnkey.types.TListFiatOnRampCredentialsResponse
+import com.turnkey.types.TListIpAllowlistsBody
+import com.turnkey.types.TListIpAllowlistsResponse
 import com.turnkey.types.TListOauth2CredentialsBody
 import com.turnkey.types.TListOauth2CredentialsResponse
 import com.turnkey.types.TListPrivateKeyTagsBody
@@ -385,6 +399,8 @@ import com.turnkey.types.TRemoveOrganizationFeatureResponse
 import com.turnkey.types.TRestoreTvcDeploymentBody
 import com.turnkey.types.TRestoreTvcDeploymentResponse
 import com.turnkey.types.TSetIpAllowlistBody
+import com.turnkey.types.TSetIpAllowlistEnforcementBody
+import com.turnkey.types.TSetIpAllowlistEnforcementResponse
 import com.turnkey.types.TSetIpAllowlistResponse
 import com.turnkey.types.TSetOrganizationFeatureBody
 import com.turnkey.types.TSetOrganizationFeatureResponse
@@ -412,6 +428,8 @@ import com.turnkey.types.TUpdateFiatOnRampCredentialBody
 import com.turnkey.types.TUpdateFiatOnRampCredentialResponse
 import com.turnkey.types.TUpdateFiatRampCredentialBody
 import com.turnkey.types.TUpdateFiatRampCredentialResponse
+import com.turnkey.types.TUpdateIpAllowlistRulesBody
+import com.turnkey.types.TUpdateIpAllowlistRulesResponse
 import com.turnkey.types.TUpdateMfaPolicyBody
 import com.turnkey.types.TUpdateMfaPolicyResponse
 import com.turnkey.types.TUpdateOauth2CredentialBody
@@ -2129,6 +2147,33 @@ public class TurnkeyClient(
     return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
   }
 
+  public suspend fun listIpAllowlists(input: TListIpAllowlistsBody): TListIpAllowlistsResponse {
+    val url = "$apiBaseUrl/public/v1/query/list_ip_allowlists"
+    if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
+    val bodyJson = json.encodeToJsonElement(TListIpAllowlistsBody.serializer(), input).jsonObject.let { obj -> kotlinx.serialization.json.buildJsonObject { obj.filterKeys { it != "organizationId" }.forEach { (k, v) -> put(k, v) }; put("organizationId", obj["organizationId"] ?: kotlinx.serialization.json.JsonPrimitive(organizationId)) } }.let { json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), it) }
+    val (hName, hValue) = stamper.stamp(bodyJson)
+    val req = Request.Builder().url(url).post(bodyJson.toRequestBody("application/json".toMediaType())).header(hName, hValue).header("X-Client-Version", Version.VERSION).build()
+    val call = http.newCall(req)
+    val resp = call.await()
+    resp.use {
+      if (!it.isSuccessful) {
+        val errBody = withContext(Dispatchers.IO) { kotlin.runCatching { it.body.string() }.getOrNull() }
+        throw RuntimeException("""HTTP error from /public/v1/query/list_ip_allowlists: """ + it.code)
+      }
+      val text = withContext(Dispatchers.IO) { it.body.string() }
+      return json.decodeFromString(TListIpAllowlistsResponse.serializer(), text)
+    }
+  }
+
+  public suspend fun stampListIpAllowlists(input: TListIpAllowlistsBody): TSignedRequest {
+    if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
+    val url = "$apiBaseUrl/public/v1/query/list_ip_allowlists"
+    val bodyJson = json.encodeToJsonElement(TListIpAllowlistsBody.serializer(), input).jsonObject.let { obj -> kotlinx.serialization.json.buildJsonObject { obj.filterKeys { it != "organizationId" }.forEach { (k, v) -> put(k, v) }; put("organizationId", obj["organizationId"] ?: kotlinx.serialization.json.JsonPrimitive(organizationId)) } }.let { json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), it) }
+    val (hName, hValue) = stamper.stamp(bodyJson)
+    val stamp = TStamp(stampHeaderName = hName, stampHeaderValue = hValue)
+    return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
+  }
+
   public suspend fun listOauth2Credentials(input: TListOauth2CredentialsBody): TListOauth2CredentialsResponse {
     val url = "$apiBaseUrl/public/v1/query/list_oauth2_credentials"
     if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
@@ -2960,6 +3005,30 @@ public class TurnkeyClient(
     return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
   }
 
+  public suspend fun createIpAllowlists(input: TCreateIpAllowlistsBody): TCreateIpAllowlistsResponse {
+    val url = "$apiBaseUrl/public/v1/submit/create_ip_allowlists"
+    val activityType = "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS"
+    val activityRes = activity<TCreateIpAllowlistsBody>(url, input, activityType)
+    return TCreateIpAllowlistsResponse(activity = activityRes, result = activityRes.result.createIpAllowlistsResult ?: throw TurnkeyHttpError.ActivityNotCompleted(activityRes, "/public/v1/submit/create_ip_allowlists"))
+  }
+
+  public suspend fun stampCreateIpAllowlists(input: TCreateIpAllowlistsBody): TSignedRequest {
+    if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
+    val url = "$apiBaseUrl/public/v1/submit/create_ip_allowlists"
+    val inputElem = json.encodeToJsonElement(TCreateIpAllowlistsBody.serializer(), input)
+    val obj = inputElem.jsonObject
+    val inputOrgId = obj["organizationId"]
+    val inputTimestamp = obj["timestampMs"]
+    val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
+    val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
+    val activityType = "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS"
+    val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
+    val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
+    val (hName, hValue) = stamper.stamp(bodyJson)
+    val stamp = TStamp(stampHeaderName = hName, stampHeaderValue = hValue)
+    return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
+  }
+
   public suspend fun createMfaPolicy(input: TCreateMfaPolicyBody): TCreateMfaPolicyResponse {
     val url = "$apiBaseUrl/public/v1/submit/create_mfa_policy"
     val activityType = "ACTIVITY_TYPE_CREATE_MFA_POLICY"
@@ -3649,6 +3718,30 @@ public class TurnkeyClient(
     val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
     val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
     val activityType = "ACTIVITY_TYPE_DELETE_INVITATION"
+    val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
+    val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
+    val (hName, hValue) = stamper.stamp(bodyJson)
+    val stamp = TStamp(stampHeaderName = hName, stampHeaderValue = hValue)
+    return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
+  }
+
+  public suspend fun deleteIpAllowlists(input: TDeleteIpAllowlistsBody): TDeleteIpAllowlistsResponse {
+    val url = "$apiBaseUrl/public/v1/submit/delete_ip_allowlists"
+    val activityType = "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS"
+    val activityRes = activity<TDeleteIpAllowlistsBody>(url, input, activityType)
+    return TDeleteIpAllowlistsResponse(activity = activityRes, result = activityRes.result.deleteIpAllowlistsResult ?: throw TurnkeyHttpError.ActivityNotCompleted(activityRes, "/public/v1/submit/delete_ip_allowlists"))
+  }
+
+  public suspend fun stampDeleteIpAllowlists(input: TDeleteIpAllowlistsBody): TSignedRequest {
+    if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
+    val url = "$apiBaseUrl/public/v1/submit/delete_ip_allowlists"
+    val inputElem = json.encodeToJsonElement(TDeleteIpAllowlistsBody.serializer(), input)
+    val obj = inputElem.jsonObject
+    val inputOrgId = obj["organizationId"]
+    val inputTimestamp = obj["timestampMs"]
+    val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
+    val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
+    val activityType = "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS"
     val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
     val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
     val (hName, hValue) = stamper.stamp(bodyJson)
@@ -4568,6 +4661,30 @@ public class TurnkeyClient(
     return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
   }
 
+  public suspend fun initOauth2Authenticate(input: TInitOauth2AuthenticateBody): TInitOauth2AuthenticateResponse {
+    val url = "$apiBaseUrl/public/v1/submit/init_oauth2_authenticate"
+    val activityType = "ACTIVITY_TYPE_INIT_OAUTH2_AUTHENTICATE"
+    val activityRes = activity<TInitOauth2AuthenticateBody>(url, input, activityType)
+    return TInitOauth2AuthenticateResponse(activity = activityRes, result = activityRes.result.initOauth2AuthenticateResult ?: throw TurnkeyHttpError.ActivityNotCompleted(activityRes, "/public/v1/submit/init_oauth2_authenticate"))
+  }
+
+  public suspend fun stampInitOauth2Authenticate(input: TInitOauth2AuthenticateBody): TSignedRequest {
+    if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
+    val url = "$apiBaseUrl/public/v1/submit/init_oauth2_authenticate"
+    val inputElem = json.encodeToJsonElement(TInitOauth2AuthenticateBody.serializer(), input)
+    val obj = inputElem.jsonObject
+    val inputOrgId = obj["organizationId"]
+    val inputTimestamp = obj["timestampMs"]
+    val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
+    val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
+    val activityType = "ACTIVITY_TYPE_INIT_OAUTH2_AUTHENTICATE"
+    val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
+    val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
+    val (hName, hValue) = stamper.stamp(bodyJson)
+    val stamp = TStamp(stampHeaderName = hName, stampHeaderValue = hValue)
+    return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
+  }
+
   public suspend fun initOtp(input: TInitOtpBody): TInitOtpResponse {
     val url = "$apiBaseUrl/public/v1/submit/init_otp"
     val activityType = "ACTIVITY_TYPE_INIT_OTP_V3"
@@ -4690,7 +4807,7 @@ public class TurnkeyClient(
 
   public suspend fun oauth2Authenticate(input: TOauth2AuthenticateBody): TOauth2AuthenticateResponse {
     val url = "$apiBaseUrl/public/v1/submit/oauth2_authenticate"
-    val activityType = "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE"
+    val activityType = "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2"
     val activityRes = activity<TOauth2AuthenticateBody>(url, input, activityType)
     return TOauth2AuthenticateResponse(activity = activityRes, result = activityRes.result.oauth2AuthenticateResult ?: throw TurnkeyHttpError.ActivityNotCompleted(activityRes, "/public/v1/submit/oauth2_authenticate"))
   }
@@ -4704,7 +4821,7 @@ public class TurnkeyClient(
     val inputTimestamp = obj["timestampMs"]
     val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
     val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
-    val activityType = "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE"
+    val activityType = "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2"
     val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
     val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
     val (hName, hValue) = stamper.stamp(bodyJson)
@@ -4969,6 +5086,30 @@ public class TurnkeyClient(
     val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
     val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
     val activityType = "ACTIVITY_TYPE_SET_IP_ALLOWLIST"
+    val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
+    val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
+    val (hName, hValue) = stamper.stamp(bodyJson)
+    val stamp = TStamp(stampHeaderName = hName, stampHeaderValue = hValue)
+    return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
+  }
+
+  public suspend fun setIpAllowlistEnforcement(input: TSetIpAllowlistEnforcementBody): TSetIpAllowlistEnforcementResponse {
+    val url = "$apiBaseUrl/public/v1/submit/set_ip_allowlist_enforcement"
+    val activityType = "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT"
+    val activityRes = activity<TSetIpAllowlistEnforcementBody>(url, input, activityType)
+    return TSetIpAllowlistEnforcementResponse(activity = activityRes, result = activityRes.result.setIpAllowlistEnforcementResult ?: throw TurnkeyHttpError.ActivityNotCompleted(activityRes, "/public/v1/submit/set_ip_allowlist_enforcement"))
+  }
+
+  public suspend fun stampSetIpAllowlistEnforcement(input: TSetIpAllowlistEnforcementBody): TSignedRequest {
+    if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
+    val url = "$apiBaseUrl/public/v1/submit/set_ip_allowlist_enforcement"
+    val inputElem = json.encodeToJsonElement(TSetIpAllowlistEnforcementBody.serializer(), input)
+    val obj = inputElem.jsonObject
+    val inputOrgId = obj["organizationId"]
+    val inputTimestamp = obj["timestampMs"]
+    val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
+    val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
+    val activityType = "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT"
     val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
     val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
     val (hName, hValue) = stamper.stamp(bodyJson)
@@ -5281,6 +5422,30 @@ public class TurnkeyClient(
     val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
     val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
     val activityType = "ACTIVITY_TYPE_UPDATE_FIAT_RAMP_CREDENTIAL"
+    val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
+    val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
+    val (hName, hValue) = stamper.stamp(bodyJson)
+    val stamp = TStamp(stampHeaderName = hName, stampHeaderValue = hValue)
+    return TSignedRequest(body = bodyJson, stamp = stamp, url = url)
+  }
+
+  public suspend fun updateIpAllowlistRules(input: TUpdateIpAllowlistRulesBody): TUpdateIpAllowlistRulesResponse {
+    val url = "$apiBaseUrl/public/v1/submit/update_ip_allowlist_rules"
+    val activityType = "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES"
+    val activityRes = activity<TUpdateIpAllowlistRulesBody>(url, input, activityType)
+    return TUpdateIpAllowlistRulesResponse(activity = activityRes, result = activityRes.result.updateIpAllowlistRulesResult ?: throw TurnkeyHttpError.ActivityNotCompleted(activityRes, "/public/v1/submit/update_ip_allowlist_rules"))
+  }
+
+  public suspend fun stampUpdateIpAllowlistRules(input: TUpdateIpAllowlistRulesBody): TSignedRequest {
+    if (stamper == null) throw TurnkeyHttpError.StamperNotInitialized()
+    val url = "$apiBaseUrl/public/v1/submit/update_ip_allowlist_rules"
+    val inputElem = json.encodeToJsonElement(TUpdateIpAllowlistRulesBody.serializer(), input)
+    val obj = inputElem.jsonObject
+    val inputOrgId = obj["organizationId"]
+    val inputTimestamp = obj["timestampMs"]
+    val params = kotlinx.serialization.json.buildJsonObject { obj.forEach { (k, v) -> if (k != "organizationId" && k != "timestampMs") put(k, v) } }
+    val ts = inputTimestamp?.jsonPrimitive?.content ?: System.currentTimeMillis().toString()
+    val activityType = "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES"
     val bodyObj = kotlinx.serialization.json.buildJsonObject { put("parameters", params); inputOrgId?.let { put("organizationId", it) }; put("timestampMs", kotlinx.serialization.json.JsonPrimitive(ts)); put("type", kotlinx.serialization.json.JsonPrimitive(activityType)) }
     val bodyJson = json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), bodyObj)
     val (hName, hValue) = stamper.stamp(bodyJson)
@@ -5764,6 +5929,23 @@ public class TurnkeyClient(
     }
   }
 
+  public suspend fun proxyInitOAuth2AuthenticateV2(input: ProxyTInitOAuth2AuthenticateV2Body): ProxyTInitOAuth2AuthenticateV2Response {
+    val url = "$authProxyUrl/v1/init_oauth2_authenticate_v2"
+    if (authProxyConfigId.isNullOrBlank()) throw TurnkeyHttpError.MissingAuthProxyConfigId()
+    val bodyJson = json.encodeToString(ProxyTInitOAuth2AuthenticateV2Body.serializer(), input)
+    val req = Request.Builder().url(url).post(bodyJson.toRequestBody("application/json".toMediaType())).header("X-Auth-Proxy-Config-ID", authProxyConfigId).header("X-Client-Version", Version.VERSION).build()
+    val call = http.newCall(req)
+    val resp = call.await()
+    resp.use {
+      if (!it.isSuccessful) {
+        val errBody = withContext(Dispatchers.IO) { kotlin.runCatching { it.body.string() }.getOrNull() }
+        throw RuntimeException("""HTTP error from /v1/init_oauth2_authenticate_v2: """ + it.code)
+      }
+      val text = withContext(Dispatchers.IO) { it.body.string() }
+      return json.decodeFromString(ProxyTInitOAuth2AuthenticateV2Response.serializer(), text)
+    }
+  }
+
   public suspend fun proxyOAuth2Authenticate(input: ProxyTOAuth2AuthenticateBody): ProxyTOAuth2AuthenticateResponse {
     val url = "$authProxyUrl/v1/oauth2_authenticate"
     if (authProxyConfigId.isNullOrBlank()) throw TurnkeyHttpError.MissingAuthProxyConfigId()
@@ -5778,6 +5960,23 @@ public class TurnkeyClient(
       }
       val text = withContext(Dispatchers.IO) { it.body.string() }
       return json.decodeFromString(ProxyTOAuth2AuthenticateResponse.serializer(), text)
+    }
+  }
+
+  public suspend fun proxyOAuth2AuthenticateV2(input: ProxyTOAuth2AuthenticateV2Body): ProxyTOAuth2AuthenticateV2Response {
+    val url = "$authProxyUrl/v1/oauth2_authenticate_v2"
+    if (authProxyConfigId.isNullOrBlank()) throw TurnkeyHttpError.MissingAuthProxyConfigId()
+    val bodyJson = json.encodeToString(ProxyTOAuth2AuthenticateV2Body.serializer(), input)
+    val req = Request.Builder().url(url).post(bodyJson.toRequestBody("application/json".toMediaType())).header("X-Auth-Proxy-Config-ID", authProxyConfigId).header("X-Client-Version", Version.VERSION).build()
+    val call = http.newCall(req)
+    val resp = call.await()
+    resp.use {
+      if (!it.isSuccessful) {
+        val errBody = withContext(Dispatchers.IO) { kotlin.runCatching { it.body.string() }.getOrNull() }
+        throw RuntimeException("""HTTP error from /v1/oauth2_authenticate_v2: """ + it.code)
+      }
+      val text = withContext(Dispatchers.IO) { it.body.string() }
+      return json.decodeFromString(ProxyTOAuth2AuthenticateV2Response.serializer(), text)
     }
   }
 
@@ -5897,6 +6096,23 @@ public class TurnkeyClient(
       }
       val text = withContext(Dispatchers.IO) { it.body.string() }
       return json.decodeFromString(ProxyTVerifyOtpV2Response.serializer(), text)
+    }
+  }
+
+  public suspend fun proxyVerifyOtpV3(input: ProxyTVerifyOtpV3Body): ProxyTVerifyOtpV3Response {
+    val url = "$authProxyUrl/v1/otp_verify_v3"
+    if (authProxyConfigId.isNullOrBlank()) throw TurnkeyHttpError.MissingAuthProxyConfigId()
+    val bodyJson = json.encodeToString(ProxyTVerifyOtpV3Body.serializer(), input)
+    val req = Request.Builder().url(url).post(bodyJson.toRequestBody("application/json".toMediaType())).header("X-Auth-Proxy-Config-ID", authProxyConfigId).header("X-Client-Version", Version.VERSION).build()
+    val call = http.newCall(req)
+    val resp = call.await()
+    resp.use {
+      if (!it.isSuccessful) {
+        val errBody = withContext(Dispatchers.IO) { kotlin.runCatching { it.body.string() }.getOrNull() }
+        throw RuntimeException("""HTTP error from /v1/otp_verify_v3: """ + it.code)
+      }
+      val text = withContext(Dispatchers.IO) { it.body.string() }
+      return json.decodeFromString(ProxyTVerifyOtpV3Response.serializer(), text)
     }
   }
 
