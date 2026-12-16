@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import com.turnkey.crypto.generateP256KeyPair
 import com.turnkey.stamper.internal.ApiKeyStamper
+import com.turnkey.stamper.internal.MlDsa
 import com.turnkey.stamper.internal.PasskeyStampBuilder
 import com.turnkey.passkey.PasskeyStamper
 import com.turnkey.stamper.internal.storage.KeyPairStore
@@ -14,7 +15,8 @@ import java.security.MessageDigest
 class Stamper private constructor(
     private val apiPublicKey: String?,
     private val apiPrivateKey: String?,
-    private val passkeyManager: PasskeyStamper?
+    private val passkeyManager: PasskeyStamper?,
+    private val algorithm: ApiKeyAlgorithm = ApiKeyAlgorithm.P256,
 ) : RequestStamper {
     companion object {
         private var contextProvider: (() -> Context)? = null
@@ -65,12 +67,28 @@ class Stamper private constructor(
         }
 
         /**
+         * Creates a Stamper with explicit P-256 key material.
+         *
+         * Useful for testing or when managing keys manually.
+         */
+        operator fun invoke(
+            apiPublicKey: String,
+            apiPrivateKey: String,
+        ): Stamper {
+            return invoke(apiPublicKey, apiPrivateKey, ApiKeyAlgorithm.P256)
+        }
+
+        /**
          * Creates a Stamper with explicit key material.
          *
          * Useful for testing or when managing keys manually.
          */
-        operator fun invoke(apiPublicKey: String, apiPrivateKey: String): Stamper {
-            return Stamper(apiPublicKey, apiPrivateKey, null)
+        operator fun invoke(
+            apiPublicKey: String,
+            apiPrivateKey: String,
+            algorithm: ApiKeyAlgorithm,
+        ): Stamper {
+            return Stamper(apiPublicKey, apiPrivateKey, null, algorithm)
         }
 
         /**
@@ -171,10 +189,20 @@ class Stamper private constructor(
     override suspend fun stamp(payload: String): Pair<String, String> {
         try {
             val payloadBytes = payload.toByteArray(Charsets.UTF_8)
-            val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
 
             return when {
+                MlDsa.supported(algorithm) && apiPublicKey != null && apiPrivateKey != null -> {
+                    val value = MlDsa.stamp(
+                        algorithm = algorithm,
+                        payload = payloadBytes,
+                        publicKeyHex = apiPublicKey,
+                        privateKeyHex = apiPrivateKey,
+                    )
+                    ApiKeyStamp.HEADER_NAME to value
+                }
+
                 apiPublicKey != null && apiPrivateKey != null -> {
+                    val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
                     val value = ApiKeyStamper.stamp(
                         payloadSha256 = digest,
                         publicKeyHex = apiPublicKey,
@@ -184,6 +212,7 @@ class Stamper private constructor(
                 }
 
                 passkeyManager != null -> {
+                    val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
                     val value = PasskeyStampBuilder.stamp(
                         payloadSha256 = digest,
                         passkeyClient = passkeyManager
@@ -201,6 +230,9 @@ class Stamper private constructor(
     /**
      * Signs a payload using either the default key pair or a specified public key.
      *
+     * `sign` is a P-256 client-signature helper. ML-DSA keys stamp API requests
+     * through [stamp].
+     *
      * @param payload the data to sign
      * @param format the signature format (raw, hex, etc.)
      * @param publicKey optional public key to use for signing; if provided, the associated
@@ -212,6 +244,7 @@ class Stamper private constructor(
      * @throws IllegalStateException if the app context is was not passed and Stamper.configure() was not called
      * @throws IllegalArgumentException if the specified public key doesn't exist in storage
      * @throws IllegalStateException if the stamper is not properly initialized
+     * @throws TurnkeyStamperError.FailedToSign if this stamper uses an ML-DSA API key
      */
     fun sign(
         context: Context? = null,
@@ -220,6 +253,12 @@ class Stamper private constructor(
         publicKey: String? = null
     ): String {
         try {
+            if (MlDsa.supported(algorithm)) {
+                throw TurnkeyStamperError.FailedToSign(
+                    IllegalArgumentException("sign only supports P-256 API keys")
+                )
+            }
+
             val resolvedPrivateKey = resolvePrivateKey(context = context, publicKey = publicKey)
 
             val payloadBytes = payload.toByteArray(Charsets.UTF_8)
