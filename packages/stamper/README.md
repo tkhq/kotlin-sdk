@@ -52,7 +52,7 @@ private val passkeyManager: PasskeyStamper?
 * API‑key mode -> returns header: `X-Stamp`
 * Passkey mode -> returns header: `“X-Stamp-Webauthn”`
 
-`payload` is an opaque canonical string your client/server agree on (see examples below). Internally the payload is hashed with SHA‑256 before signing.
+`payload` is an opaque canonical string your client/server agree on (see examples below). A P-256 stamper hashes that payload with SHA-256 before signing. An ML-DSA-44 stamper signs the raw payload.
 
 ## With `turnkey-http`
 
@@ -62,6 +62,18 @@ You typically don’t call `stamp(...)` yourself, `turnkey-http` will do it per 
 val client = TurnkeyClient(
     apiBaseUrl = "https://api.turnkey.com",
     stamper = Stamper(apiPublicKey = pubKeyHex, apiPrivateKey = privKeyHex)
+)
+
+// ML-DSA-44. `keys.publicKey` is the 1312-byte raw public key and
+// `keys.privateKey` is the 32-byte seed, both hex. P-256 is the default.
+val keys = generateMlDsa44KeyPair()
+val mlDsaClient = TurnkeyClient(
+    apiBaseUrl = "https://api.turnkey.com",
+    stamper = Stamper(
+        apiPublicKey = keys.publicKey,
+        apiPrivateKey = keys.privateKey,
+        algorithm = ApiKeyAlgorithm.ML_DSA_44,
+    )
 )
 
 // Or with passkeys

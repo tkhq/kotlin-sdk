@@ -1,6 +1,8 @@
 package com.turnkey.stamper
 
+import com.turnkey.crypto.generateMlDsa44KeyPair
 import com.turnkey.encoding.decodeBase64Url
+import com.turnkey.encoding.decodeHex
 import com.turnkey.encoding.toHexString
 import com.turnkey.stamper.internal.ApiKeyStamper
 import com.turnkey.stamper.utils.TurnkeyStamperError
@@ -13,7 +15,10 @@ import org.bouncycastle.asn1.ASN1Sequence
 import org.bouncycastle.asn1.nist.NISTNamedCurves
 import org.bouncycastle.crypto.params.ECDomainParameters
 import org.bouncycastle.crypto.params.ECPublicKeyParameters
+import org.bouncycastle.crypto.params.MLDSAParameters
+import org.bouncycastle.crypto.params.MLDSAPublicKeyParameters
 import org.bouncycastle.crypto.signers.ECDSASigner
+import org.bouncycastle.crypto.signers.MLDSASigner
 import java.math.BigInteger
 import java.security.KeyPairGenerator
 import java.security.MessageDigest
@@ -132,5 +137,35 @@ class ApiKeyStamperTest {
         val root = Json.parseToJsonElement(String(decodeBase64Url(value))).jsonObject
         assertNotNull(root["publicKey"])
         assertNotNull(root["signature"])
+    }
+
+    @Test
+    fun ml_dsa_stamp_returns_header_and_verifies() = runTest {
+        val keys = generateMlDsa44KeyPair()
+        val body = """{"organizationId":"local"}"""
+
+        val (header, value) = Stamper(
+            apiPublicKey = keys.publicKey,
+            apiPrivateKey = keys.privateKey,
+            algorithm = ApiKeyAlgorithm.ML_DSA_44,
+        ).stamp(body)
+
+        assertEquals("X-Stamp", header)
+        val (_, second) = Stamper(
+            apiPublicKey = keys.publicKey,
+            apiPrivateKey = keys.privateKey,
+            algorithm = ApiKeyAlgorithm.ML_DSA_44,
+        ).stamp(body)
+        assertNotEquals(value, second)
+
+        val root = Json.parseToJsonElement(String(decodeBase64Url(value))).jsonObject
+        assertEquals("SIGNATURE_SCHEME_TK_API_ML_DSA_44", root["scheme"]!!.jsonPrimitive.content)
+        val signature = decodeBase64Url(root["signature"]!!.jsonPrimitive.content)
+        assertEquals(2420, signature.size)
+
+        val verifier = MLDSASigner()
+        verifier.init(false, MLDSAPublicKeyParameters(MLDSAParameters.ml_dsa_44, decodeHex(keys.publicKey)))
+        verifier.update(body.toByteArray(), 0, body.length)
+        assertTrue(verifier.verifySignature(signature))
     }
 }
