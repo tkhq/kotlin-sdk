@@ -1,0 +1,6 @@
+packages:
+  http: minor
+  sdk-kotlin: minor
+  types: minor
+changelog: |-
+  Sync the generated client and types to the current public API, including API_KEY_CURVE_ML_DSA_44.

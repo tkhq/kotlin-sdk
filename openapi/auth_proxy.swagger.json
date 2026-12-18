@@ -44,10 +44,42 @@
         "tags": ["Accounts"]
       }
     },
+    "/v1/init_oauth2_authenticate_v2": {
+      "post": {
+        "summary": "Init OAuth 2.0 Authenticate V2",
+        "description": "Initialize an encryption target for OAuth 2.0 authentication.",
+        "operationId": "AuthProxyService_InitOAuth2AuthenticateV2",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1InitOAuth2AuthenticateV2Response"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1InitOAuth2AuthenticateV2Request"
+            }
+          }
+        ],
+        "tags": ["Auth"]
+      }
+    },
     "/v1/oauth2_authenticate": {
       "post": {
         "summary": "OAuth 2.0 Authenticate",
-        "description": "Authenticate with an OAuth 2.0 provider and receive an OIDC token issued by Turnkey in response.",
+        "description": "Deprecated: use InitOAuth2AuthenticateV2 and OAuth2AuthenticateV2.",
         "operationId": "AuthProxyService_OAuth2Authenticate",
         "responses": {
           "200": {
@@ -70,6 +102,39 @@
             "required": true,
             "schema": {
               "$ref": "#/definitions/v1OAuth2AuthenticateRequest"
+            }
+          }
+        ],
+        "tags": ["Auth"],
+        "deprecated": true
+      }
+    },
+    "/v1/oauth2_authenticate_v2": {
+      "post": {
+        "summary": "OAuth 2.0 Authenticate V2",
+        "description": "Authenticate with an OAuth 2.0 provider using encrypted client inputs and receive a Turnkey OIDC token.",
+        "operationId": "AuthProxyService_OAuth2AuthenticateV2",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1OAuth2AuthenticateV2Response"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1OAuth2AuthenticateV2Request"
             }
           }
         ],
@@ -294,6 +359,38 @@
             "required": true,
             "schema": {
               "$ref": "#/definitions/v1VerifyOtpV2Request"
+            }
+          }
+        ],
+        "tags": ["Auth"]
+      }
+    },
+    "/v1/otp_verify_v3": {
+      "post": {
+        "summary": "Verify OTP v3",
+        "description": "Verify the OTP code previously sent to the user's contact and return a generic verification token.",
+        "operationId": "AuthProxyService_VerifyOtpV3",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1VerifyOtpV3Response"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1VerifyOtpV3Request"
             }
           }
         ],
@@ -574,7 +671,8 @@
       "enum": [
         "API_KEY_CURVE_P256",
         "API_KEY_CURVE_SECP256K1",
-        "API_KEY_CURVE_ED25519"
+        "API_KEY_CURVE_ED25519",
+        "API_KEY_CURVE_ML_DSA_44"
       ]
     },
     "v1ApiKeyParamsV2": {
@@ -715,7 +813,7 @@
       "properties": {
         "filterType": {
           "type": "string",
-          "description": "Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'NAME', 'USERNAME', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN'"
+          "description": "Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN'"
         },
         "filterValue": {
           "type": "string",
@@ -810,6 +908,34 @@
         "sessionExpirationSeconds",
         "organizationId"
       ]
+    },
+    "v1InitOAuth2AuthenticateV2Request": {
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "description": "The client ID registered with the OAuth 2.0 provider."
+        },
+        "encryptionSuite": {
+          "$ref": "#/definitions/v1TransportEncryptionSuite",
+          "description": "The transport encryption suite to use for the authentication inputs."
+        }
+      },
+      "required": ["clientId", "encryptionSuite"]
+    },
+    "v1InitOAuth2AuthenticateV2Response": {
+      "type": "object",
+      "properties": {
+        "oauth2CredentialId": {
+          "type": "string",
+          "description": "The credential ID to include in the encrypted payload and subsequent authentication request."
+        },
+        "enclaveTargetMessage": {
+          "type": "string",
+          "description": "The enclave target message used to encrypt the OAuth authentication payload."
+        }
+      },
+      "required": ["oauth2CredentialId", "enclaveTargetMessage"]
     },
     "v1InitOtpRequest": {
       "type": "object",
@@ -914,6 +1040,34 @@
         "oidcToken": {
           "type": "string",
           "description": "A Turnkey issued OIDC token to be used with the LoginWithOAuth activity"
+        }
+      },
+      "required": ["oidcToken"]
+    },
+    "v1OAuth2AuthenticateV2Request": {
+      "type": "object",
+      "properties": {
+        "oauth2CredentialId": {
+          "type": "string",
+          "description": "The OAuth credential ID returned by InitOAuth2AuthenticateV2."
+        },
+        "encryptedMessage": {
+          "type": "string",
+          "description": "Encryption suite specific ciphertext of a JSON object containing organization_id, oauth2_credential_id, client_id, provider, auth_code, code_verifier, redirect_uri, nonce, and optional bearer_token_target_public_key. For enclave encrypt v1 this is a JSON-encoded ClientSendMsg encrypted to target_public_key. Use the expected organization, client ID, and provider from the client configuration."
+        },
+        "targetPublicKey": {
+          "type": "string",
+          "description": "Targeted transport encryption public key, from the enclave target message returned by InitOAuth2AuthenticateV2."
+        }
+      },
+      "required": ["oauth2CredentialId", "encryptedMessage", "targetPublicKey"]
+    },
+    "v1OAuth2AuthenticateV2Response": {
+      "type": "object",
+      "properties": {
+        "oidcToken": {
+          "type": "string",
+          "description": "A Turnkey OIDC token bound to the nonce in the encrypted authentication payload."
         }
       },
       "required": ["oidcToken"]
@@ -1351,6 +1505,13 @@
       },
       "required": ["organizationId", "userId"]
     },
+    "v1TransportEncryptionSuite": {
+      "type": "string",
+      "enum": [
+        "TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V1",
+        "TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V2"
+      ]
+    },
     "v1VerifyOtpRequest": {
       "type": "object",
       "properties": {
@@ -1399,6 +1560,30 @@
         "verificationToken": {
           "type": "string",
           "description": "Verification Token containing a unique id, expiry, verification type, contact signed by Turnkey's enclaves. Verification status of a user is updated when the token is consumed (in OTP_LOGIN requests)"
+        }
+      },
+      "required": ["verificationToken"]
+    },
+    "v1VerifyOtpV3Request": {
+      "type": "object",
+      "properties": {
+        "otpId": {
+          "type": "string",
+          "description": "ID representing the result of an init OTP activity."
+        },
+        "encryptedOtpBundle": {
+          "type": "string",
+          "description": "Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result."
+        }
+      },
+      "required": ["otpId", "encryptedOtpBundle"]
+    },
+    "v1VerifyOtpV3Response": {
+      "type": "object",
+      "properties": {
+        "verificationToken": {
+          "type": "string",
+          "description": "Enclave-signed verification token for the verified email or phone number."
         }
       },
       "required": ["verificationToken"]

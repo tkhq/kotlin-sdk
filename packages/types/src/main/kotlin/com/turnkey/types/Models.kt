@@ -32,6 +32,32 @@ public enum class Externaldatav1SignatureScheme {
 }
 
 @Serializable
+public enum class Immutablemodelsv1SignatureScheme {
+  @SerialName("SIGNATURE_SCHEME_TK_API_P256")
+  SIGNATURE_SCHEME_TK_API_P256,
+  @SerialName("SIGNATURE_SCHEME_TK_WEBAUTHN")
+  SIGNATURE_SCHEME_TK_WEBAUTHN,
+  @SerialName("SIGNATURE_SCHEME_TK_QUORUM_P256")
+  SIGNATURE_SCHEME_TK_QUORUM_P256,
+  @SerialName("SIGNATURE_SCHEME_TK_API_SECP256K1")
+  SIGNATURE_SCHEME_TK_API_SECP256K1,
+  @SerialName("SIGNATURE_SCHEME_TK_API_ED25519")
+  SIGNATURE_SCHEME_TK_API_ED25519,
+  @SerialName("SIGNATURE_SCHEME_TK_API_SECP256K1_EIP191")
+  SIGNATURE_SCHEME_TK_API_SECP256K1_EIP191,
+  @SerialName("SIGNATURE_SCHEME_TK_ATTESTED_P256")
+  SIGNATURE_SCHEME_TK_ATTESTED_P256,
+  @SerialName("SIGNATURE_SCHEME_TK_QUORUM_P256_SIGNING_KEY")
+  SIGNATURE_SCHEME_TK_QUORUM_P256_SIGNING_KEY,
+  @SerialName("SIGNATURE_SCHEME_TK_SIGNED_BLOB_P256")
+  SIGNATURE_SCHEME_TK_SIGNED_BLOB_P256,
+  @SerialName("SIGNATURE_SCHEME_TK_API_ML_DSA_44")
+  SIGNATURE_SCHEME_TK_API_ML_DSA_44,
+  @SerialName("SIGNATURE_SCHEME_EXTERNAL_SIGNER_P256")
+  SIGNATURE_SCHEME_EXTERNAL_SIGNER_P256,
+}
+
+@Serializable
 public enum class V1AccessType {
   @SerialName("ACCESS_TYPE_WEB")
   ACCESS_TYPE_WEB,
@@ -433,6 +459,26 @@ public enum class V1ActivityType {
   ACTIVITY_TYPE_DELETE_EXTERNAL_SIGNER_V1,
   @SerialName("ACTIVITY_TYPE_MINT_JWT")
   ACTIVITY_TYPE_MINT_JWT,
+  @SerialName("ACTIVITY_TYPE_ADD_NOTIFICATION_DOMAINS")
+  ACTIVITY_TYPE_ADD_NOTIFICATION_DOMAINS,
+  @SerialName("ACTIVITY_TYPE_DELETE_NOTIFICATION_DOMAINS")
+  ACTIVITY_TYPE_DELETE_NOTIFICATION_DOMAINS,
+  @SerialName("ACTIVITY_TYPE_INIT_OAUTH2_AUTHENTICATE")
+  ACTIVITY_TYPE_INIT_OAUTH2_AUTHENTICATE,
+  @SerialName("ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2")
+  ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2,
+  @SerialName("ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS")
+  ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS,
+  @SerialName("ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES")
+  ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES,
+  @SerialName("ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT")
+  ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT,
+  @SerialName("ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS")
+  ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS,
+  @SerialName("ACTIVITY_TYPE_VERIFY_OTP_V3")
+  ACTIVITY_TYPE_VERIFY_OTP_V3,
+  @SerialName("ACTIVITY_TYPE_TRON_SEND_TRANSACTION")
+  ACTIVITY_TYPE_TRON_SEND_TRANSACTION,
 }
 
 @Serializable
@@ -523,6 +569,8 @@ public enum class V1ApiKeyCurve {
   API_KEY_CURVE_SECP256K1,
   @SerialName("API_KEY_CURVE_ED25519")
   API_KEY_CURVE_ED25519,
+  @SerialName("API_KEY_CURVE_ML_DSA_44")
+  API_KEY_CURVE_ML_DSA_44,
 }
 
 @Serializable
@@ -541,6 +589,8 @@ public enum class V1AuthenticationType {
   AUTHENTICATION_TYPE_SESSION,
   @SerialName("AUTHENTICATION_TYPE_WALLET")
   AUTHENTICATION_TYPE_WALLET,
+  @SerialName("AUTHENTICATION_TYPE_EXTERNAL_SIGNER")
+  AUTHENTICATION_TYPE_EXTERNAL_SIGNER,
 }
 
 @Serializable
@@ -587,6 +637,8 @@ public enum class V1CredentialType {
   CREDENTIAL_TYPE_OAUTH_KEY_P256,
   @SerialName("CREDENTIAL_TYPE_LOGIN")
   CREDENTIAL_TYPE_LOGIN,
+  @SerialName("CREDENTIAL_TYPE_API_KEY_ML_DSA_44")
+  CREDENTIAL_TYPE_API_KEY_ML_DSA_44,
 }
 
 @Serializable
@@ -892,6 +944,14 @@ public enum class V1HashFunction {
 }
 
 @Serializable
+public enum class V1IpAllowlistType {
+  @SerialName("IP_ALLOWLIST_TYPE_ORGANIZATION")
+  IP_ALLOWLIST_TYPE_ORGANIZATION,
+  @SerialName("IP_ALLOWLIST_TYPE_API_KEY")
+  IP_ALLOWLIST_TYPE_API_KEY,
+}
+
+@Serializable
 public enum class V1JwtProfile {
   @SerialName("JWT_PROFILE_HTTP_AUTHZ_V1")
   JWT_PROFILE_HTTP_AUTHZ_V1,
@@ -1035,6 +1095,8 @@ public enum class V1TransactionType {
 public enum class V1TransportEncryptionSuite {
   @SerialName("TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V1")
   TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V1,
+  @SerialName("TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V2")
+  TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V2,
 }
 
 @Serializable
@@ -1051,6 +1113,14 @@ public enum class V1UsageControlAggregationMethod {
   USAGE_CONTROL_AGGREGATION_METHOD_SUM,
   @SerialName("USAGE_CONTROL_AGGREGATION_METHOD_COUNT")
   USAGE_CONTROL_AGGREGATION_METHOD_COUNT,
+}
+
+@Serializable
+public enum class V1UsageControlScopeAggregation {
+  @SerialName("USAGE_CONTROL_SCOPE_AGGREGATION_SHARED")
+  USAGE_CONTROL_SCOPE_AGGREGATION_SHARED,
+  @SerialName("USAGE_CONTROL_SCOPE_AGGREGATION_PER")
+  USAGE_CONTROL_SCOPE_AGGREGATION_PER,
 }
 
 @Serializable
@@ -1545,6 +1615,15 @@ public data class V1ActivityResponse(
 )
 
 @Serializable
+public data class V1AddNotificationDomainsIntent(
+  /**
+   * Bare domains to allow in notification links, such as example.com. Between 1 and 50.
+   */
+  @SerialName("domains")
+  public val domains: List<String>,
+)
+
+@Serializable
 public data class V1ApiKey(
   /**
    * Unique identifier for a given API Key.
@@ -1977,6 +2056,11 @@ public data class V1BootProof(
    */
   @SerialName("qosManifestVersion")
   public val qosManifestVersion: String? = null,
+  /**
+   * Hex-encoded Signer quorum-key signature over the domain-separated AWS attestation document.
+   */
+  @SerialName("quorumKeyAttestationSignatureHex")
+  public val quorumKeyAttestationSignatureHex: String? = null,
 )
 
 @Serializable
@@ -2082,6 +2166,15 @@ public data class V1Config(
   public val features: List<V1Feature>? = null,
   @SerialName("quorum")
   public val quorum: Externaldatav1Quorum? = null,
+)
+
+@Serializable
+public data class V1Confirmation(
+  /**
+   * Ephemeral P-256 public key.
+   */
+  @SerialName("jwk")
+  public val jwk: V1JsonWebKey,
 )
 
 @Serializable
@@ -2510,6 +2603,44 @@ public data class V1CreateInvitationsResult(
    */
   @SerialName("invitationIds")
   public val invitationIds: List<String>,
+)
+
+@Serializable
+public data class V1CreateIpAllowlistsIntent(
+  /**
+   * Policies to create.
+   */
+  @SerialName("allowlists")
+  public val allowlists: List<V1IpAllowlistParams>,
+)
+
+@Serializable
+public data class V1CreateIpAllowlistsRequest(
+  @SerialName("generateAppProofs")
+  public val generateAppProofs: Boolean? = null,
+  /**
+   * Unique identifier for a given Organization.
+   */
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("parameters")
+  public val parameters: V1CreateIpAllowlistsIntent,
+  /**
+   * Timestamp (in milliseconds) of the request, used to verify liveness of user requests.
+   */
+  @SerialName("timestampMs")
+  public val timestampMs: String,
+  @SerialName("type")
+  public val type: String,
+)
+
+@Serializable
+public data class V1CreateIpAllowlistsResult(
+  /**
+   * Identifiers of the created policies.
+   */
+  @SerialName("allowlistIds")
+  public val allowlistIds: List<String>,
 )
 
 @Serializable
@@ -2994,6 +3125,11 @@ public data class V1CreatePrivateKeysResult(
 
 @Serializable
 public data class V1CreatePrivateKeysResultV2(
+  /**
+   * For keys created by an external signer, the encrypted private keys the signer returned, in the same order as private_keys, so the signer's operator can back them up. Empty for keys Turnkey creates.
+   */
+  @SerialName("externalSignerEncryptedPrivateKeys")
+  public val externalSignerEncryptedPrivateKeys: List<V1ExternalSignerEncryptedPrivateKey>? = null,
   /**
    * A list of Private Key IDs and addresses.
    */
@@ -3795,6 +3931,11 @@ public data class V1CreateSwapQuoteIntentV3(
   @SerialName("destinationAddress")
   public val destinationAddress: String? = null,
   /**
+   * Hex-encoded ERC-8021 attribution suffix (for example a Base builder code), exactly one schema 0 suffix with a 0x prefix. Turnkey quotes the swap through the Relay Depository, which adds a solver execution fee, and places the suffix at the end of the deposit transaction input. If the route swaps your input token before the deposit and the fill fails, you may receive a refund in the deposited token, less gas costs. Valid only for swaps whose input asset is on an EVM chain.
+   */
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
+  /**
    * When true, Turnkey pays the execution costs for this swap and invoices them to the billing parent organization as Swap Execution. Requires the FEATURE_NAME_SWAP_FEE_SPONSORSHIP organization feature. Defaults to false.
    */
   @SerialName("feeSponsorship")
@@ -3881,6 +4022,11 @@ public data class V1CreateTvcAppIntent(
    */
   @SerialName("enableEgress")
   public val enableEgress: Boolean? = null,
+  /**
+   * Enables static egress IPs for this TVC app. Requires enableEgress to be true. Set at app creation. Default if not provided: false.
+   */
+  @SerialName("enableStaticEgressIps")
+  public val enableStaticEgressIps: Boolean? = null,
   /**
    * Unique identifier for an existing TVC operator set to use as the Manifest Set for this TVC application. If left empty, a new Manifest Set configuration is required
    */
@@ -4255,6 +4401,11 @@ public data class V1CreateTvcQuorumKeyResult(
 
 @Serializable
 public data class V1CreateUsageControlIntent(
+  /**
+   * Scope of the Usage Control. Defines the boundaries within which the Usage Control operates.
+   */
+  @SerialName("appliesTo")
+  public val appliesTo: V1UsageControlScope? = null,
   /**
    * Aggregation expression that the Usage Control evaluates.
    */
@@ -4702,6 +4853,11 @@ public data class V1DeleteAuthenticatorsResult(
 @Serializable
 public data class V1DeleteExternalSignerIntentV1(
   /**
+   * Optional parameter for deleting the external signer along with the wrapped keys it generated, including keys owned by other organizations in its family. Turnkey stores a copy of these wrapped keys; the operator must keep its own backup, or the keys are permanently lost.
+   */
+  @SerialName("deleteWithoutExport")
+  public val deleteWithoutExport: Boolean? = null,
+  /**
    * Hex-encoded public key of the external signer to delete. The external signer must belong to the organization.
    */
   @SerialName("publicKey")
@@ -4812,6 +4968,35 @@ public data class V1DeleteInvitationResult(
 )
 
 @Serializable
+public data class V1DeleteIpAllowlistsIntent(
+  /**
+   * Policies to delete, with their CIDRs.
+   */
+  @SerialName("allowlistIds")
+  public val allowlistIds: List<String>,
+)
+
+@Serializable
+public data class V1DeleteIpAllowlistsRequest(
+  @SerialName("generateAppProofs")
+  public val generateAppProofs: Boolean? = null,
+  /**
+   * Unique identifier for a given Organization.
+   */
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("parameters")
+  public val parameters: V1DeleteIpAllowlistsIntent,
+  /**
+   * Timestamp (in milliseconds) of the request, used to verify liveness of user requests.
+   */
+  @SerialName("timestampMs")
+  public val timestampMs: String,
+  @SerialName("type")
+  public val type: String,
+)
+
+@Serializable
 public data class V1DeleteMfaPolicyIntent(
   /**
    * Unique identifier for a given MFA Policy.
@@ -4850,6 +5035,15 @@ public data class V1DeleteMfaPolicyResult(
    */
   @SerialName("mfaPolicyId")
   public val mfaPolicyId: String,
+)
+
+@Serializable
+public data class V1DeleteNotificationDomainsIntent(
+  /**
+   * Bare domains to remove from notification links, such as example.com. Between 1 and 50.
+   */
+  @SerialName("domains")
+  public val domains: List<String>,
 )
 
 @Serializable
@@ -5631,6 +5825,11 @@ public data class V1EarnClaimRewardsIntent(
   @SerialName("caip2")
   public val caip2: String,
   /**
+   * Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only.
+   */
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
+  /**
    * A Turnkey-managed wallet address the rewards are attributed to. The claim transaction is signed by this wallet and the Merkl Distributor transfers every reward token to it.
    */
   @SerialName("signWith")
@@ -5746,6 +5945,11 @@ public data class V1EarnDepositIntent(
    */
   @SerialName("caip2")
   public val caip2: String,
+  /**
+   * Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only.
+   */
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
   /**
    * A Wallet account address or Private Key address to deposit from and sign with. Must be an on-chain address; Private Key identifiers are not supported.
    */
@@ -6264,6 +6468,11 @@ public data class V1EarnWithdrawIntent(
    */
   @SerialName("caip2")
   public val caip2: String,
+  /**
+   * Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only.
+   */
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
   /**
    * A Wallet account address or Private Key address to withdraw to and sign with. Must be an on-chain address; Private Key identifiers are not supported.
    */
@@ -6817,6 +7026,11 @@ public data class V1EthSendTransactionIntentV2(
   @SerialName("deadline")
   public val deadline: String? = null,
   /**
+   * The public key of the external signer to use for signing this transaction. Only needed for external signer requests.
+   */
+  @SerialName("externalSignerPubkey")
+  public val externalSignerPubkey: String? = null,
+  /**
    * A wallet or private key address to sign with. This does not support private key IDs.
    */
   @SerialName("from")
@@ -7274,6 +7488,11 @@ public data class V1ExecuteSwapIntentV4(
 @Serializable
 public data class V1ExecuteSwapMarketTerms(
   /**
+   * Hex-encoded ERC-8021 attribution suffix (for example a Base builder code), exactly one schema 0 suffix with a 0x prefix. Turnkey quotes the swap through the Relay Depository, which adds a solver execution fee, and places the suffix at the end of the deposit transaction input. If the route swaps your input token before the deposit and the fill fails, you may receive a refund in the deposited token, less gas costs. Valid only for swaps whose input asset is on an EVM chain.
+   */
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
+  /**
    * When true, Turnkey pays the execution costs for this swap and invoices them to the billing parent organization as Swap Execution. Requires the FEATURE_NAME_SWAP_FEE_SPONSORSHIP organization feature. Defaults to false.
    */
   @SerialName("feeSponsorship")
@@ -7430,7 +7649,7 @@ public data class V1ExportSecretParams(
   @SerialName("secretId")
   public val secretId: String,
   /**
-   * Client-side public key generated by the user, to which the exported secret will be encrypted.
+   * Client-side public key generated by the user, to which the exported secret will be encrypted. This must be a fresh ephemeral key used for exactly one exported secret: do not reuse it across secrets in the same batch or across requests. Turnkey does not enforce this, so clients are responsible for generating a unique target key per secret.
    */
   @SerialName("targetPublicKey")
   public val targetPublicKey: String,
@@ -7571,6 +7790,30 @@ public data class V1ExportWalletResult(
    */
   @SerialName("walletId")
   public val walletId: String,
+)
+
+@Serializable
+public data class V1ExternalSignerEncryptedPrivateKey(
+  /**
+   * Unique identifier for the Private Key.
+   */
+  @SerialName("privateKeyId")
+  public val privateKeyId: String,
+  /**
+   * The key record signed by the external signer, which holds the wrapping key ID and the wrapped private key. Verify it with the signer's public key before trusting the plain fields.
+   */
+  @SerialName("signedKeyRecord")
+  public val signedKeyRecord: V1Signature,
+  /**
+   * The private key, encrypted under the wrapping key, as the external signer encoded it.
+   */
+  @SerialName("wrappedPrivateKey")
+  public val wrappedPrivateKey: String,
+  /**
+   * Identifier of the external signer's key that wraps the private key.
+   */
+  @SerialName("wrappingKeyId")
+  public val wrappingKeyId: String,
 )
 
 @Serializable
@@ -8360,12 +8603,17 @@ public data class V1GetIndicativeSwapQuoteResponse(
 @Serializable
 public data class V1GetIpAllowlistRequest(
   /**
+   * An organization policy applies to that organization only. An API key policy applies to the organization family.
+   */
+  @SerialName("allowlistType")
+  public val allowlistType: V1IpAllowlistType,
+  /**
    * Unique identifier for a given Organization.
    */
   @SerialName("organizationId")
   public val organizationId: String,
   /**
-   * If provided, return only the allowlist for this specific API key.
+   * Required for an API key policy. Absent for an organization policy.
    */
   @SerialName("publicKey")
   public val publicKey: String? = null,
@@ -9927,6 +10175,49 @@ public data class V1InitImportWalletResult(
 )
 
 @Serializable
+public data class V1InitOauth2AuthenticateIntent(
+  /**
+   * The transport encryption suite for the OAuth 2.0 authentication target.
+   */
+  @SerialName("encryptionSuite")
+  public val encryptionSuite: V1TransportEncryptionSuite,
+  /**
+   * The OAuth 2.0 credential whose authentication inputs will be encrypted to the target.
+   */
+  @SerialName("oauth2CredentialId")
+  public val oauth2CredentialId: String,
+)
+
+@Serializable
+public data class V1InitOauth2AuthenticateRequest(
+  @SerialName("generateAppProofs")
+  public val generateAppProofs: Boolean? = null,
+  /**
+   * Unique identifier for a given Organization.
+   */
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("parameters")
+  public val parameters: V1InitOauth2AuthenticateIntent,
+  /**
+   * Timestamp (in milliseconds) of the request, used to verify liveness of user requests.
+   */
+  @SerialName("timestampMs")
+  public val timestampMs: String,
+  @SerialName("type")
+  public val type: String,
+)
+
+@Serializable
+public data class V1InitOauth2AuthenticateResult(
+  /**
+   * The TLS Fetcher-signed encryption target for OAuth 2.0 authentication inputs.
+   */
+  @SerialName("enclaveTargetMessage")
+  public val enclaveTargetMessage: String,
+)
+
+@Serializable
 public data class V1InitOtpAuthIntent(
   /**
    * Email or phone number to send the OTP code to
@@ -10471,6 +10762,8 @@ public data class V1Intent(
   public val acceptInvitationIntentV2: V1AcceptInvitationIntentV2? = null,
   @SerialName("activateBillingTierIntent")
   public val activateBillingTierIntent: BillingActivateBillingTierIntent? = null,
+  @SerialName("addNotificationDomainsIntent")
+  public val addNotificationDomainsIntent: V1AddNotificationDomainsIntent? = null,
   @SerialName("approveActivityIntent")
   public val approveActivityIntent: V1ApproveActivityIntent? = null,
   @SerialName("claimEarnFeesIntent")
@@ -10499,6 +10792,8 @@ public data class V1Intent(
   public val createFiatRampCredentialIntent: V1CreateFiatRampCredentialIntent? = null,
   @SerialName("createInvitationsIntent")
   public val createInvitationsIntent: V1CreateInvitationsIntent? = null,
+  @SerialName("createIpAllowlistsIntent")
+  public val createIpAllowlistsIntent: V1CreateIpAllowlistsIntent? = null,
   @SerialName("createMfaPolicyIntent")
   public val createMfaPolicyIntent: V1CreateMfaPolicyIntent? = null,
   @SerialName("createOauth2CredentialIntent")
@@ -10599,8 +10894,12 @@ public data class V1Intent(
   public val deleteFiatOnRampCredentialIntent: V1DeleteFiatOnRampCredentialIntent? = null,
   @SerialName("deleteInvitationIntent")
   public val deleteInvitationIntent: V1DeleteInvitationIntent? = null,
+  @SerialName("deleteIpAllowlistsIntent")
+  public val deleteIpAllowlistsIntent: V1DeleteIpAllowlistsIntent? = null,
   @SerialName("deleteMfaPolicyIntent")
   public val deleteMfaPolicyIntent: V1DeleteMfaPolicyIntent? = null,
+  @SerialName("deleteNotificationDomainsIntent")
+  public val deleteNotificationDomainsIntent: V1DeleteNotificationDomainsIntent? = null,
   @SerialName("deleteOauth2CredentialIntent")
   public val deleteOauth2CredentialIntent: V1DeleteOauth2CredentialIntent? = null,
   @SerialName("deleteOauthProvidersIntent")
@@ -10705,6 +11004,8 @@ public data class V1Intent(
   public val initImportSecretsIntent: V1InitImportSecretsIntent? = null,
   @SerialName("initImportWalletIntent")
   public val initImportWalletIntent: V1InitImportWalletIntent? = null,
+  @SerialName("initOauth2AuthenticateIntent")
+  public val initOauth2AuthenticateIntent: V1InitOauth2AuthenticateIntent? = null,
   @SerialName("initOtpAuthIntent")
   public val initOtpAuthIntent: V1InitOtpAuthIntent? = null,
   @SerialName("initOtpAuthIntentV2")
@@ -10725,6 +11026,8 @@ public data class V1Intent(
   public val mintJwtIntent: V1MintJwtIntent? = null,
   @SerialName("oauth2AuthenticateIntent")
   public val oauth2AuthenticateIntent: V1Oauth2AuthenticateIntent? = null,
+  @SerialName("oauth2AuthenticateIntentV2")
+  public val oauth2AuthenticateIntentV2: V1Oauth2AuthenticateIntentV2? = null,
   @SerialName("oauthIntent")
   public val oauthIntent: V1OauthIntent? = null,
   @SerialName("oauthLoginIntent")
@@ -10749,6 +11052,8 @@ public data class V1Intent(
   public val removeOrganizationFeatureIntent: V1RemoveOrganizationFeatureIntent? = null,
   @SerialName("restoreTvcDeploymentIntent")
   public val restoreTvcDeploymentIntent: V1RestoreTvcDeploymentIntent? = null,
+  @SerialName("setIpAllowlistEnforcementIntent")
+  public val setIpAllowlistEnforcementIntent: V1SetIpAllowlistEnforcementIntent? = null,
   @SerialName("setIpAllowlistIntent")
   public val setIpAllowlistIntent: V1SetIpAllowlistIntent? = null,
   @SerialName("setOrganizationFeatureIntent")
@@ -10781,6 +11086,8 @@ public data class V1Intent(
   public val sparkSignFrostIntent: V1SparkSignFrostIntent? = null,
   @SerialName("stampLoginIntent")
   public val stampLoginIntent: V1StampLoginIntent? = null,
+  @SerialName("tronSendTransactionIntent")
+  public val tronSendTransactionIntent: V1TronSendTransactionIntent? = null,
   @SerialName("updateAllowedOriginsIntent")
   public val updateAllowedOriginsIntent: V1UpdateAllowedOriginsIntent? = null,
   @SerialName("updateAuthProxyConfigIntent")
@@ -10789,6 +11096,8 @@ public data class V1Intent(
   public val updateFiatOnRampCredentialIntent: V1UpdateFiatOnRampCredentialIntent? = null,
   @SerialName("updateFiatRampCredentialIntent")
   public val updateFiatRampCredentialIntent: V1UpdateFiatRampCredentialIntent? = null,
+  @SerialName("updateIpAllowlistRulesIntent")
+  public val updateIpAllowlistRulesIntent: V1UpdateIpAllowlistRulesIntent? = null,
   @SerialName("updateMfaPolicyIntent")
   public val updateMfaPolicyIntent: V1UpdateMfaPolicyIntent? = null,
   @SerialName("updateOauth2CredentialIntent")
@@ -10836,6 +11145,8 @@ public data class V1Intent(
   public val verifyOtpIntent: V1VerifyOtpIntent? = null,
   @SerialName("verifyOtpIntentV2")
   public val verifyOtpIntentV2: V1VerifyOtpIntentV2? = null,
+  @SerialName("verifyOtpIntentV3")
+  public val verifyOtpIntentV3: V1VerifyOtpIntentV3? = null,
   @SerialName("verifyWalletAuthenticatorIntent")
   public val verifyWalletAuthenticatorIntent: V1VerifyWalletAuthenticatorIntent? = null,
 )
@@ -10872,30 +11183,45 @@ public data class V1InvitationParams(
 @Serializable
 public data class V1IpAllowlist(
   /**
-   * Whether the IP allowlist is enabled. Only present for organization-level allowlists. Null for API key-level allowlists (presence of the allowlist implies enablement).
+   * An organization policy applies to that organization only. An API key policy applies to the organization family.
    */
-  @SerialName("enabled")
-  public val enabled: Boolean? = null,
+  @SerialName("allowlistType")
+  public val allowlistType: V1IpAllowlistType,
   /**
-   * Behavior when an error occurs during IP allowlist evaluation. Valid values: ALLOW, DENY. Defaults to DENY.
+   * Creation timestamp as a millisecond epoch string.
    */
-  @SerialName("onEvaluationError")
-  public val onEvaluationError: String? = null,
+  @SerialName("createdAt")
+  public val createdAt: String,
   /**
-   * Unique identifier for the organization this allowlist belongs to.
+   * Whether the policy is enforced.
+   */
+  @SerialName("enforced")
+  public val enforced: Boolean,
+  /**
+   * Policy identifier.
+   */
+  @SerialName("id")
+  public val id: String,
+  /**
+   * Unique identifier for a given Organization.
    */
   @SerialName("organizationId")
   public val organizationId: String,
   /**
-   * Public key of the API key this allowlist applies to. Null means the allowlist applies to the entire organization.
+   * Set for an API key policy. Absent for an organization policy.
    */
   @SerialName("publicKey")
   public val publicKey: String? = null,
   /**
-   * List of IP allowlist rules with their metadata.
+   * CIDRs for this policy.
    */
   @SerialName("rules")
   public val rules: List<V1IpAllowlistRule>,
+  /**
+   * Update timestamp as a millisecond epoch string.
+   */
+  @SerialName("updatedAt")
+  public val updatedAt: String,
 )
 
 @Serializable
@@ -10913,22 +11239,70 @@ public data class V1IpAllowlistIntentRule(
 )
 
 @Serializable
+public data class V1IpAllowlistParams(
+  /**
+   * An organization policy applies to that organization only. An API key policy applies to the organization family.
+   */
+  @SerialName("allowlistType")
+  public val allowlistType: String,
+  /**
+   * Whether the policy is enforced.
+   */
+  @SerialName("enforced")
+  public val enforced: Boolean,
+  /**
+   * Set for an API key policy. Absent for an organization policy.
+   */
+  @SerialName("publicKey")
+  public val publicKey: String? = null,
+  /**
+   * CIDRs for this policy.
+   */
+  @SerialName("rules")
+  public val rules: List<V1IpAllowlistIntentRule>,
+)
+
+@Serializable
 public data class V1IpAllowlistRule(
   /**
-   * CIDR block (e.g., '192.168.1.0/24').
+   * CIDR block.
    */
   @SerialName("cidr")
   public val cidr: String,
   /**
-   * Creation timestamp as millisecond epoch string.
+   * Creation timestamp as a millisecond epoch string.
    */
   @SerialName("createdAt")
-  public val createdAt: String? = null,
+  public val createdAt: String,
   /**
-   * Optional human-readable label for this rule.
+   * Human-readable label for this CIDR.
    */
   @SerialName("label")
-  public val label: String? = null,
+  public val label: String,
+)
+
+@Serializable
+public data class V1JsonWebKey(
+  /**
+   * Curve. P-256.
+   */
+  @SerialName("crv")
+  public val crv: String,
+  /**
+   * Key type. EC.
+   */
+  @SerialName("kty")
+  public val kty: String,
+  /**
+   * Base64url-encoded X coordinate.
+   */
+  @SerialName("x")
+  public val x: String,
+  /**
+   * Base64url-encoded Y coordinate.
+   */
+  @SerialName("y")
+  public val y: String,
 )
 
 @Serializable
@@ -11142,6 +11516,26 @@ public data class V1ListFiatOnRampCredentialsRequest(
 public data class V1ListFiatOnRampCredentialsResponse(
   @SerialName("fiatOnRampCredentials")
   public val fiatOnRampCredentials: List<V1FiatOnRampCredential>,
+)
+
+@Serializable
+public data class V1ListIpAllowlistsRequest(
+  /**
+   * Omitted, the list returns both.
+   */
+  @SerialName("allowlistType")
+  public val allowlistType: V1IpAllowlistType? = null,
+  /**
+   * Unique identifier for a given Organization.
+   */
+  @SerialName("organizationId")
+  public val organizationId: String,
+)
+
+@Serializable
+public data class V1ListIpAllowlistsResponse(
+  @SerialName("allowlists")
+  public val allowlists: List<V1IpAllowlist>,
 )
 
 @Serializable
@@ -11438,6 +11832,8 @@ public data class V1NOOPCodegenAnchorResponse(
   public val stamp: V1WebAuthnStamp,
   @SerialName("tokenUsage")
   public val tokenUsage: V1TokenUsage? = null,
+  @SerialName("verificationClaims")
+  public val verificationClaims: V1VerificationClaims? = null,
 )
 
 @Serializable
@@ -11494,6 +11890,25 @@ public data class V1Oauth2AuthenticateIntent(
 )
 
 @Serializable
+public data class V1Oauth2AuthenticateIntentV2(
+  /**
+   * Encryption suite specific ciphertext of a JSON object containing organization_id, oauth2_credential_id, client_id, provider, auth_code, code_verifier, redirect_uri, nonce, and optional bearer_token_target_public_key. For enclave encrypt v1 this is a JSON-encoded ClientSendMsg encrypted to target_public_key.
+   */
+  @SerialName("encryptedMessage")
+  public val encryptedMessage: String,
+  /**
+   * The OAuth 2.0 credential selected by the client and repeated inside the encrypted payload.
+   */
+  @SerialName("oauth2CredentialId")
+  public val oauth2CredentialId: String,
+  /**
+   * Targeted transport encryption public key, from the enclave target message returned by InitOauth2Authenticate.
+   */
+  @SerialName("targetPublicKey")
+  public val targetPublicKey: String,
+)
+
+@Serializable
 public data class V1Oauth2AuthenticateRequest(
   @SerialName("generateAppProofs")
   public val generateAppProofs: Boolean? = null,
@@ -11503,7 +11918,7 @@ public data class V1Oauth2AuthenticateRequest(
   @SerialName("organizationId")
   public val organizationId: String,
   @SerialName("parameters")
-  public val parameters: V1Oauth2AuthenticateIntent,
+  public val parameters: V1Oauth2AuthenticateIntentV2,
   /**
    * Timestamp (in milliseconds) of the request, used to verify liveness of user requests.
    */
@@ -12467,6 +12882,8 @@ public data class V1Result(
   public val acceptInvitationResult: V1AcceptInvitationResult? = null,
   @SerialName("activateBillingTierResult")
   public val activateBillingTierResult: BillingActivateBillingTierResult? = null,
+  @SerialName("addNotificationDomainsResult")
+  public val addNotificationDomainsResult: V1AddNotificationDomainsResult? = null,
   @SerialName("claimEarnFeesResult")
   public val claimEarnFeesResult: V1ClaimEarnFeesResult? = null,
   @SerialName("claimSwapFeesResult")
@@ -12489,6 +12906,8 @@ public data class V1Result(
   public val createFiatRampCredentialResult: V1CreateFiatRampCredentialResult? = null,
   @SerialName("createInvitationsResult")
   public val createInvitationsResult: V1CreateInvitationsResult? = null,
+  @SerialName("createIpAllowlistsResult")
+  public val createIpAllowlistsResult: V1CreateIpAllowlistsResult? = null,
   @SerialName("createMfaPolicyResult")
   public val createMfaPolicyResult: V1CreateMfaPolicyResult? = null,
   @SerialName("createOauth2CredentialResult")
@@ -12573,8 +12992,12 @@ public data class V1Result(
   public val deleteFiatOnRampCredentialResult: V1DeleteFiatOnRampCredentialResult? = null,
   @SerialName("deleteInvitationResult")
   public val deleteInvitationResult: V1DeleteInvitationResult? = null,
+  @SerialName("deleteIpAllowlistsResult")
+  public val deleteIpAllowlistsResult: V1DeleteIpAllowlistsResult? = null,
   @SerialName("deleteMfaPolicyResult")
   public val deleteMfaPolicyResult: V1DeleteMfaPolicyResult? = null,
+  @SerialName("deleteNotificationDomainsResult")
+  public val deleteNotificationDomainsResult: V1DeleteNotificationDomainsResult? = null,
   @SerialName("deleteOauth2CredentialResult")
   public val deleteOauth2CredentialResult: V1DeleteOauth2CredentialResult? = null,
   @SerialName("deleteOauthProvidersResult")
@@ -12669,6 +13092,8 @@ public data class V1Result(
   public val initImportSecretsResult: V1InitImportSecretsResult? = null,
   @SerialName("initImportWalletResult")
   public val initImportWalletResult: V1InitImportWalletResult? = null,
+  @SerialName("initOauth2AuthenticateResult")
+  public val initOauth2AuthenticateResult: V1InitOauth2AuthenticateResult? = null,
   @SerialName("initOtpAuthResult")
   public val initOtpAuthResult: V1InitOtpAuthResult? = null,
   @SerialName("initOtpAuthResultV2")
@@ -12703,6 +13128,8 @@ public data class V1Result(
   public val removeOrganizationFeatureResult: V1RemoveOrganizationFeatureResult? = null,
   @SerialName("restoreTvcDeploymentResult")
   public val restoreTvcDeploymentResult: V1RestoreTvcDeploymentResult? = null,
+  @SerialName("setIpAllowlistEnforcementResult")
+  public val setIpAllowlistEnforcementResult: V1SetIpAllowlistEnforcementResult? = null,
   @SerialName("setIpAllowlistResult")
   public val setIpAllowlistResult: V1SetIpAllowlistResult? = null,
   @SerialName("setOrganizationFeatureResult")
@@ -12729,6 +13156,8 @@ public data class V1Result(
   public val sparkSignFrostResult: V1SparkSignFrostResult? = null,
   @SerialName("stampLoginResult")
   public val stampLoginResult: V1StampLoginResult? = null,
+  @SerialName("tronSendTransactionResult")
+  public val tronSendTransactionResult: V1TronSendTransactionResult? = null,
   @SerialName("updateAllowedOriginsResult")
   public val updateAllowedOriginsResult: V1UpdateAllowedOriginsResult? = null,
   @SerialName("updateAuthProxyConfigResult")
@@ -12737,6 +13166,8 @@ public data class V1Result(
   public val updateFiatOnRampCredentialResult: V1UpdateFiatOnRampCredentialResult? = null,
   @SerialName("updateFiatRampCredentialResult")
   public val updateFiatRampCredentialResult: V1UpdateFiatRampCredentialResult? = null,
+  @SerialName("updateIpAllowlistRulesResult")
+  public val updateIpAllowlistRulesResult: V1UpdateIpAllowlistRulesResult? = null,
   @SerialName("updateMfaPolicyResult")
   public val updateMfaPolicyResult: V1UpdateMfaPolicyResult? = null,
   @SerialName("updateOauth2CredentialResult")
@@ -13027,7 +13458,7 @@ public data class V1SecretMetadata(
   @SerialName("secretId")
   public val secretId: String,
   /**
-   * Policy visible static properties bound to the secret at creation time.
+   * Policy visible static properties bound to the secret at creation time. For display only: the enclave does not authenticate them in this view.
    */
   @SerialName("staticProperties")
   public val staticProperties: List<V1KeyValue>,
@@ -13084,6 +13515,40 @@ public data class V1SessionProfile(
   public val sessionProfileName: String,
   @SerialName("updatedAt")
   public val updatedAt: Externaldatav1Timestamp,
+)
+
+@Serializable
+public data class V1SetIpAllowlistEnforcementIntent(
+  /**
+   * Policy to update.
+   */
+  @SerialName("allowlistId")
+  public val allowlistId: String,
+  /**
+   * Whether the policy is enforced.
+   */
+  @SerialName("enforced")
+  public val enforced: Boolean,
+)
+
+@Serializable
+public data class V1SetIpAllowlistEnforcementRequest(
+  @SerialName("generateAppProofs")
+  public val generateAppProofs: Boolean? = null,
+  /**
+   * Unique identifier for a given Organization.
+   */
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("parameters")
+  public val parameters: V1SetIpAllowlistEnforcementIntent,
+  /**
+   * Timestamp (in milliseconds) of the request, used to verify liveness of user requests.
+   */
+  @SerialName("timestampMs")
+  public val timestampMs: String,
+  @SerialName("type")
+  public val type: String,
 )
 
 @Serializable
@@ -13384,6 +13849,18 @@ public data class V1SignTransactionResult(
 )
 
 @Serializable
+public data class V1Signature(
+  @SerialName("message")
+  public val message: String? = null,
+  @SerialName("publicKey")
+  public val publicKey: String? = null,
+  @SerialName("scheme")
+  public val scheme: Immutablemodelsv1SignatureScheme? = null,
+  @SerialName("signature")
+  public val signature: String? = null,
+)
+
+@Serializable
 public data class V1SignupUsage(
   @SerialName("apiKeys")
   public val apiKeys: List<V1ApiKeyParamsV2>? = null,
@@ -13482,6 +13959,11 @@ public data class V1SolSendTransactionIntentV2(
    */
   @SerialName("caip2")
   public val caip2: String,
+  /**
+   * The public key of the external signer to use for signing this transaction. Only needed for external signer requests.
+   */
+  @SerialName("externalSignerPubkey")
+  public val externalSignerPubkey: String? = null,
   /**
    * User-provided blockhash for replay protection / deadline control. If provided, it is used as-is, including for sponsored transactions (the transaction is only broadcastable while the blockhash is current). If omitted and sponsor=true, a fresh blockhash is fetched during execution.
    */
@@ -14220,6 +14702,37 @@ public data class V1StampLoginResult(
 )
 
 @Serializable
+public data class V1SubjectIdentifier(
+  @SerialName("address")
+  public val address: String? = null,
+  @SerialName("aud")
+  public val aud: String? = null,
+  @SerialName("credential_id")
+  public val credential_id: String? = null,
+  @SerialName("domain")
+  public val domain: String? = null,
+  @SerialName("email")
+  public val email: String? = null,
+  /**
+   * Subject shape.
+   */
+  @SerialName("format")
+  public val format: String,
+  @SerialName("iss")
+  public val iss: String? = null,
+  @SerialName("jwk")
+  public val jwk: V1JsonWebKey? = null,
+  @SerialName("phone_number")
+  public val phone_number: String? = null,
+  @SerialName("rp_id")
+  public val rp_id: String? = null,
+  @SerialName("sub")
+  public val sub: String? = null,
+  @SerialName("type")
+  public val type: String? = null,
+)
+
+@Serializable
 public data class V1SwapCharges(
   /**
    * Swap Execution: the provider's execution costs Turnkey pays, including DEX fees and price impact, the provider's fixed cost, destination gas, and provider fees. Present when fee_sponsorship is true.
@@ -14260,6 +14773,25 @@ public data class V1SwapError(
    */
   @SerialName("reason")
   public val reason: String,
+)
+
+@Serializable
+public data class V1SwapExecutionCall(
+  /**
+   * EVM calldata, or Solana instruction JSON. Solana execution adds the blockhash, lookup tables, and, when sponsored, the fee payer and rent instructions around this payload.
+   */
+  @SerialName("data")
+  public val `data`: String,
+  /**
+   * Call target. Empty for a Solana transaction, whose instructions are in data.
+   */
+  @SerialName("to")
+  public val to: String,
+  /**
+   * Native value in atomic units. Zero when the call sends none.
+   */
+  @SerialName("value")
+  public val `value`: String,
 )
 
 @Serializable
@@ -14368,6 +14900,11 @@ public data class V1SwapQuoteV2(
    */
   @SerialName("slippageBps")
   public val slippageBps: String? = null,
+  /**
+   * Calls executed, in order, including approvals. On EVM, execution signs a batch or an EIP-7702 wrapper around these calls. On Solana, data is the instruction payload; execution adds the blockhash and address lookup tables, and when the swap is sponsored it also adds the fee payer and rent instructions.
+   */
+  @SerialName("transactions")
+  public val transactions: List<V1SwapExecutionCall>,
 )
 
 @Serializable
@@ -14579,6 +15116,69 @@ public data class V1TransactionHistoryTurnkey(
 )
 
 @Serializable
+public data class V1TronSendTransactionIntent(
+  /**
+   * CAIP-2 chain ID (e.g., 'tron:728126428' for Tron mainnet). The reference is the decimal chain id.
+   */
+  @SerialName("caip2")
+  public val caip2: String,
+  /**
+   * Hex-encoded call data. When set, the transaction is a contract call to 'to'.
+   */
+  @SerialName("data")
+  public val `data`: String? = null,
+  /**
+   * Milliseconds since the Unix epoch after which the transaction is invalid. Must be after timestamp; the network rejects one more than 24 hours past its latest block. Omit to have it expire 5 minutes after the newest approval, so the send must follow that approval within 5 minutes.
+   */
+  @SerialName("expiration")
+  public val expiration: String? = null,
+  /**
+   * Maximum TRX, in SUN, a contract call may burn to pay for Energy (Tron's equivalent of gas). A cap, not a price: only the Energy used is charged, and staked Energy is used first. A call that needs more fails with OUT_OF_ENERGY. Only valid with data. Omit to have Turnkey estimate it.
+   */
+  @SerialName("feeLimit")
+  public val feeLimit: String? = null,
+  /**
+   * A wallet or private key Tron address (base58, starting with T) to send from. This does not support private key IDs.
+   */
+  @SerialName("from")
+  public val from: String,
+  /**
+   * Hex ID (32 bytes) of the block the transaction references, as blockID in a node's getblock or getnowblock response. The transaction is only valid on the network that has this block, until about two days after it. Omit to have Turnkey reference the latest block when it sends.
+   */
+  @SerialName("refBlockId")
+  public val refBlockId: String? = null,
+  /**
+   * Whether Turnkey pays this transaction's fees. Not supported yet: must be false or unset.
+   */
+  @SerialName("sponsor")
+  public val sponsor: Boolean? = null,
+  /**
+   * Milliseconds since the Unix epoch recorded as the transaction's creation time. Omit to use the activity's timestamp.
+   */
+  @SerialName("timestamp")
+  public val timestamp: String? = null,
+  /**
+   * Recipient Tron address (base58, starting with T). For a contract call, the contract address.
+   */
+  @SerialName("to")
+  public val to: String,
+  /**
+   * Amount of TRX to send, in SUN (1 TRX = 1,000,000 SUN). Required and positive for a transfer; optional call value for a contract call.
+   */
+  @SerialName("value")
+  public val `value`: String? = null,
+)
+
+@Serializable
+public data class V1TronSendTransactionResult(
+  /**
+   * The send_transaction_status ID associated with the transaction submission
+   */
+  @SerialName("sendTransactionStatusId")
+  public val sendTransactionStatusId: String,
+)
+
+@Serializable
 public data class V1TvcApp(
   @SerialName("createdAt")
   public val createdAt: Externaldatav1Timestamp,
@@ -14592,6 +15192,11 @@ public data class V1TvcApp(
    */
   @SerialName("enableEgress")
   public val enableEgress: Boolean,
+  /**
+   * Whether this TVC app has static egress IPs enabled. Set at app creation.
+   */
+  @SerialName("enableStaticEgressIps")
+  public val enableStaticEgressIps: Boolean,
   /**
    * Unique Identifier for this TVC App.
    */
@@ -14637,6 +15242,11 @@ public data class V1TvcApp(
    */
   @SerialName("shareSet")
   public val shareSet: V1TvcOperatorSet,
+  /**
+   * All possible shared static egress addresses for this TVC app's environment and region, if app has static IP enabled.
+   */
+  @SerialName("staticEgressIps")
+  public val staticEgressIps: List<String>,
   @SerialName("updatedAt")
   public val updatedAt: Externaldatav1Timestamp,
 )
@@ -15216,6 +15826,45 @@ public data class V1UpdateFiatRampCredentialResult(
    */
   @SerialName("credentialId")
   public val credentialId: String,
+)
+
+@Serializable
+public data class V1UpdateIpAllowlistRulesIntent(
+  /**
+   * CIDRs to add. May be empty.
+   */
+  @SerialName("addRules")
+  public val addRules: List<V1IpAllowlistIntentRule>,
+  /**
+   * Policy to update.
+   */
+  @SerialName("allowlistId")
+  public val allowlistId: String,
+  /**
+   * CIDRs to remove. May be empty.
+   */
+  @SerialName("removeRules")
+  public val removeRules: List<String>,
+)
+
+@Serializable
+public data class V1UpdateIpAllowlistRulesRequest(
+  @SerialName("generateAppProofs")
+  public val generateAppProofs: Boolean? = null,
+  /**
+   * Unique identifier for a given Organization.
+   */
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("parameters")
+  public val parameters: V1UpdateIpAllowlistRulesIntent,
+  /**
+   * Timestamp (in milliseconds) of the request, used to verify liveness of user requests.
+   */
+  @SerialName("timestampMs")
+  public val timestampMs: String,
+  @SerialName("type")
+  public val type: String,
 )
 
 @Serializable
@@ -16250,6 +16899,81 @@ public data class V1UsageControlDataSourceChainAssetTransferDefinition(
 )
 
 @Serializable
+public data class V1UsageControlScope(
+  /**
+   * Limits the scope of the usage control to particular Activity Types.
+   */
+  @SerialName("activity")
+  public val activity: V1UsageControlScopeActivity? = null,
+  /**
+   * Limits the scope of the usage control to particular Users.
+   */
+  @SerialName("user")
+  public val user: V1UsageControlScopeUser? = null,
+  /**
+   * Limits the scope of the usage control to particular Wallets.
+   */
+  @SerialName("wallet")
+  public val wallet: V1UsageControlScopeWallet? = null,
+  /**
+   * Limits the scope of the usage control to particular Wallet Accounts.
+   */
+  @SerialName("walletAccount")
+  public val walletAccount: V1UsageControlScopeWalletAccount? = null,
+)
+
+@Serializable
+public data class V1UsageControlScopeActivity(
+  /**
+   * List of Activity Types for which the control will capture the usage. If empty, the control will apply to all supported Activity Types.
+   */
+  @SerialName("types")
+  public val types: List<String>,
+)
+
+@Serializable
+public data class V1UsageControlScopeUser(
+  /**
+   * Defines how the usage control is aggregated for the specified Users.
+   */
+  @SerialName("aggregation")
+  public val aggregation: V1UsageControlScopeAggregation? = null,
+  /**
+   * List of User IDs for which the control will capture the usage. If empty, the control will apply to all Users.
+   */
+  @SerialName("ids")
+  public val ids: List<String>,
+)
+
+@Serializable
+public data class V1UsageControlScopeWallet(
+  /**
+   * Defines how the usage control is aggregated for the specified Wallets.
+   */
+  @SerialName("aggregation")
+  public val aggregation: V1UsageControlScopeAggregation? = null,
+  /**
+   * List of Wallet IDs for which the control will capture the usage. If empty, the control will apply to all Wallets.
+   */
+  @SerialName("ids")
+  public val ids: List<String>,
+)
+
+@Serializable
+public data class V1UsageControlScopeWalletAccount(
+  /**
+   * List of Wallet Account addresses for which the control will capture the usage. If empty, the control will apply to all Wallet Accounts.
+   */
+  @SerialName("addresses")
+  public val addresses: List<String>,
+  /**
+   * Defines how the usage control is aggregated for the specified Wallet Accounts.
+   */
+  @SerialName("aggregation")
+  public val aggregation: V1UsageControlScopeAggregation? = null,
+)
+
+@Serializable
 public data class V1User(
   /**
    * A list of API Key parameters. This field, if not needed, should be an empty array in your request body.
@@ -16474,6 +17198,60 @@ public data class V1ValidateTvcImageResponse(
 )
 
 @Serializable
+public data class V1VerificationClaims(
+  /**
+   * Audience. urn:turnkey:org:<organization id>, urn:turnkey:org:<parent organization id>:suborgs, or urn:turnkey:parent-orgs.
+   */
+  @SerialName("aud")
+  public val aud: String,
+  /**
+   * Authentication method that was verified.
+   */
+  @SerialName("auth_method")
+  public val auth_method: String,
+  /**
+   * Ephemeral P-256 key that signs the attested stamp.
+   */
+  @SerialName("cnf")
+  public val cnf: V1Confirmation,
+  /**
+   * Expiration time, in seconds since the epoch.
+   */
+  @SerialName("exp")
+  public val exp: String,
+  /**
+   * Issued-at time, in seconds since the epoch.
+   */
+  @SerialName("iat")
+  public val iat: String,
+  /**
+   * Issuer. https://id.turnkey.com.
+   */
+  @SerialName("iss")
+  public val iss: String,
+  /**
+   * Unique identifier for this verification.
+   */
+  @SerialName("jti")
+  public val jti: String,
+  /**
+   * Hex SHA-256 of the ephemeral P-256 key.
+   */
+  @SerialName("nonce")
+  public val nonce: String,
+  /**
+   * session_profile:<uuid>. The nil UUID is used when no session profile is set.
+   */
+  @SerialName("scope")
+  public val scope: String,
+  /**
+   * Subject of the verified authentication method. format selects which fields are set.
+   */
+  @SerialName("sub_id")
+  public val sub_id: V1SubjectIdentifier,
+)
+
+@Serializable
 public data class V1VerifyOtpIntent(
   /**
    * Expiration window (in seconds) indicating how long the verification token is valid for. If not provided, a default of 1 hour will be used. Maximum value is 86400 seconds (24 hours)
@@ -16501,6 +17279,25 @@ public data class V1VerifyOtpIntent(
 public data class V1VerifyOtpIntentV2(
   /**
    * Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a new Verification Token. Encrypted using the target encryption key provided in the INIT_OTP activity result.
+   */
+  @SerialName("encryptedOtpBundle")
+  public val encryptedOtpBundle: String,
+  /**
+   * Expiration window (in seconds) indicating how long the verification token is valid for. If not provided, a default of 1 hour will be used. Maximum value is 86400 seconds (24 hours)
+   */
+  @SerialName("expirationSeconds")
+  public val expirationSeconds: String? = null,
+  /**
+   * UUID representing an OTP flow. A new UUID is created for each init OTP activity.
+   */
+  @SerialName("otpId")
+  public val otpId: String,
+)
+
+@Serializable
+public data class V1VerifyOtpIntentV3(
+  /**
+   * Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result.
    */
   @SerialName("encryptedOtpBundle")
   public val encryptedOtpBundle: String,
@@ -16947,7 +17744,7 @@ public data class V1WebhookSubscriptionParams(
 @Serializable
 public data class V1GetAccountRequest(
   /**
-   * Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'NAME', 'USERNAME', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN'
+   * Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN'
    */
   @SerialName("filterType")
   public val filterType: String,
@@ -17024,6 +17821,34 @@ public data class V1GetWalletKitConfigResponse(
    */
   @SerialName("sessionExpirationSeconds")
   public val sessionExpirationSeconds: String,
+)
+
+@Serializable
+public data class V1InitOAuth2AuthenticateV2Request(
+  /**
+   * The client ID registered with the OAuth 2.0 provider.
+   */
+  @SerialName("clientId")
+  public val clientId: String,
+  /**
+   * The transport encryption suite to use for the authentication inputs.
+   */
+  @SerialName("encryptionSuite")
+  public val encryptionSuite: V1TransportEncryptionSuite,
+)
+
+@Serializable
+public data class V1InitOAuth2AuthenticateV2Response(
+  /**
+   * The enclave target message used to encrypt the OAuth authentication payload.
+   */
+  @SerialName("enclaveTargetMessage")
+  public val enclaveTargetMessage: String,
+  /**
+   * The credential ID to include in the encrypted payload and subsequent authentication request.
+   */
+  @SerialName("oauth2CredentialId")
+  public val oauth2CredentialId: String,
 )
 
 @Serializable
@@ -17106,6 +17931,34 @@ public data class V1OAuth2AuthenticateRequest(
 public data class V1OAuth2AuthenticateResponse(
   /**
    * A Turnkey issued OIDC token to be used with the LoginWithOAuth activity
+   */
+  @SerialName("oidcToken")
+  public val oidcToken: String,
+)
+
+@Serializable
+public data class V1OAuth2AuthenticateV2Request(
+  /**
+   * Encryption suite specific ciphertext of a JSON object containing organization_id, oauth2_credential_id, client_id, provider, auth_code, code_verifier, redirect_uri, nonce, and optional bearer_token_target_public_key. For enclave encrypt v1 this is a JSON-encoded ClientSendMsg encrypted to target_public_key. Use the expected organization, client ID, and provider from the client configuration.
+   */
+  @SerialName("encryptedMessage")
+  public val encryptedMessage: String,
+  /**
+   * The OAuth credential ID returned by InitOAuth2AuthenticateV2.
+   */
+  @SerialName("oauth2CredentialId")
+  public val oauth2CredentialId: String,
+  /**
+   * Targeted transport encryption public key, from the enclave target message returned by InitOAuth2AuthenticateV2.
+   */
+  @SerialName("targetPublicKey")
+  public val targetPublicKey: String,
+)
+
+@Serializable
+public data class V1OAuth2AuthenticateV2Response(
+  /**
+   * A Turnkey OIDC token bound to the nonce in the encrypted authentication payload.
    */
   @SerialName("oidcToken")
   public val oidcToken: String,
@@ -17424,6 +18277,29 @@ public data class V1VerifyOtpV2Response(
 )
 
 @Serializable
+public data class V1VerifyOtpV3Request(
+  /**
+   * Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result.
+   */
+  @SerialName("encryptedOtpBundle")
+  public val encryptedOtpBundle: String,
+  /**
+   * ID representing the result of an init OTP activity.
+   */
+  @SerialName("otpId")
+  public val otpId: String,
+)
+
+@Serializable
+public data class V1VerifyOtpV3Response(
+  /**
+   * Enclave-signed verification token for the verified email or phone number.
+   */
+  @SerialName("verificationToken")
+  public val verificationToken: String,
+)
+
+@Serializable
 public data class V1VerifyWalletAuthenticatorResponse(
   /**
    * Enclave-signed JWT binding the wallet, the wallet public key, and the ephemeral P-256 session key.
@@ -17433,10 +18309,19 @@ public data class V1VerifyWalletAuthenticatorResponse(
 )
 
 @Serializable
+public class V1AddNotificationDomainsResult()
+
+@Serializable
 public class V1ClaimSwapFeesIntent()
 
 @Serializable
 public class V1CreateReadOnlySessionIntent()
+
+@Serializable
+public class V1DeleteIpAllowlistsResult()
+
+@Serializable
+public class V1DeleteNotificationDomainsResult()
 
 @Serializable
 public class V1DisableAuthProxyIntent()
@@ -17457,6 +18342,9 @@ public class V1EnableSmsForCountriesResult()
 public class V1RemoveIpAllowlistResult()
 
 @Serializable
+public class V1SetIpAllowlistEnforcementResult()
+
+@Serializable
 public class V1SetIpAllowlistResult()
 
 @Serializable
@@ -17470,6 +18358,9 @@ public class V1SparkIdentityDerivation()
 
 @Serializable
 public class V1UpdateAllowedOriginsResult()
+
+@Serializable
+public class V1UpdateIpAllowlistRulesResult()
 
 @Serializable
 public class V1UpdateRootQuorumResult()
@@ -17974,6 +18865,8 @@ public data class TGetIpAllowlistResponse(
 public class TGetIpAllowlistBody(
   @SerialName("organizationId")
   public val organizationId: String? = null,
+  @SerialName("allowlistType")
+  public val allowlistType: V1IpAllowlistType,
   @SerialName("publicKey")
   public val publicKey: String? = null,
 )
@@ -19068,6 +19961,26 @@ public class TGetFiatOnRampQuotesInput(
 )
 
 @Serializable
+public data class TListIpAllowlistsResponse(
+  @SerialName("allowlists")
+  public val allowlists: List<V1IpAllowlist>,
+)
+
+@Serializable
+public class TListIpAllowlistsBody(
+  @SerialName("organizationId")
+  public val organizationId: String? = null,
+  @SerialName("allowlistType")
+  public val allowlistType: V1IpAllowlistType? = null,
+)
+
+@Serializable
+public class TListIpAllowlistsInput(
+  @SerialName("body")
+  public val body: TListIpAllowlistsBody,
+)
+
+@Serializable
 public data class TListOauth2CredentialsResponse(
   @SerialName("oauth2Credentials")
   public val oauth2Credentials: List<V1Oauth2Credential>,
@@ -19833,6 +20746,30 @@ public class TCreateInvitationsInput(
 )
 
 @Serializable
+public class TCreateIpAllowlistsResponse(
+  @SerialName("activity")
+  public val activity: V1Activity,
+  @SerialName("result")
+  public val result: V1CreateIpAllowlistsResult,
+)
+
+@Serializable
+public class TCreateIpAllowlistsBody(
+  @SerialName("timestampMs")
+  public val timestampMs: String? = null,
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("allowlists")
+  public val allowlists: List<V1IpAllowlistParams>,
+)
+
+@Serializable
+public class TCreateIpAllowlistsInput(
+  @SerialName("body")
+  public val body: TCreateIpAllowlistsBody,
+)
+
+@Serializable
 public class TCreateMfaPolicyResponse(
   @SerialName("activity")
   public val activity: V1Activity,
@@ -20220,6 +21157,8 @@ public class TCreateSwapQuoteBody(
   public val feeSponsorship: Boolean? = null,
   @SerialName("fixedRate")
   public val fixedRate: Boolean? = null,
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
 )
 
 @Serializable
@@ -20260,6 +21199,8 @@ public class TCreateTvcAppBody(
   public val enableDebugModeDeployments: Boolean? = null,
   @SerialName("region")
   public val region: String? = null,
+  @SerialName("enableStaticEgressIps")
+  public val enableStaticEgressIps: Boolean? = null,
 )
 
 @Serializable
@@ -20632,6 +21573,8 @@ public class TDeleteExternalSignerBody(
   public val organizationId: String,
   @SerialName("publicKey")
   public val publicKey: String,
+  @SerialName("deleteWithoutExport")
+  public val deleteWithoutExport: Boolean? = null,
 )
 
 @Serializable
@@ -20686,6 +21629,30 @@ public class TDeleteInvitationBody(
 public class TDeleteInvitationInput(
   @SerialName("body")
   public val body: TDeleteInvitationBody,
+)
+
+@Serializable
+public class TDeleteIpAllowlistsResponse(
+  @SerialName("activity")
+  public val activity: V1Activity,
+  @SerialName("result")
+  public val result: V1DeleteIpAllowlistsResult,
+)
+
+@Serializable
+public class TDeleteIpAllowlistsBody(
+  @SerialName("timestampMs")
+  public val timestampMs: String? = null,
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("allowlistIds")
+  public val allowlistIds: List<String>,
+)
+
+@Serializable
+public class TDeleteIpAllowlistsInput(
+  @SerialName("body")
+  public val body: TDeleteIpAllowlistsBody,
 )
 
 @Serializable
@@ -21152,6 +22119,8 @@ public class TEarnClaimRewardsBody(
   public val caip2: String,
   @SerialName("sponsor")
   public val sponsor: Boolean? = null,
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
 )
 
 @Serializable
@@ -21214,6 +22183,8 @@ public class TEarnDepositBody(
   public val caip2: String,
   @SerialName("sponsor")
   public val sponsor: Boolean? = null,
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
 )
 
 @Serializable
@@ -21272,6 +22243,8 @@ public class TEarnWithdrawBody(
   public val sponsor: Boolean? = null,
   @SerialName("amountValue")
   public val amountValue: String,
+  @SerialName("evmDataSuffix")
+  public val evmDataSuffix: String? = null,
 )
 
 @Serializable
@@ -21751,6 +22724,32 @@ public class TInitImportWalletInput(
 )
 
 @Serializable
+public class TInitOauth2AuthenticateResponse(
+  @SerialName("activity")
+  public val activity: V1Activity,
+  @SerialName("result")
+  public val result: V1InitOauth2AuthenticateResult,
+)
+
+@Serializable
+public class TInitOauth2AuthenticateBody(
+  @SerialName("timestampMs")
+  public val timestampMs: String? = null,
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("oauth2CredentialId")
+  public val oauth2CredentialId: String,
+  @SerialName("encryptionSuite")
+  public val encryptionSuite: V1TransportEncryptionSuite,
+)
+
+@Serializable
+public class TInitOauth2AuthenticateInput(
+  @SerialName("body")
+  public val body: TInitOauth2AuthenticateBody,
+)
+
+@Serializable
 public class TInitOtpResponse(
   @SerialName("activity")
   public val activity: V1Activity,
@@ -21954,16 +22953,10 @@ public class TOauth2AuthenticateBody(
   public val organizationId: String,
   @SerialName("oauth2CredentialId")
   public val oauth2CredentialId: String,
-  @SerialName("authCode")
-  public val authCode: String,
-  @SerialName("redirectUri")
-  public val redirectUri: String,
-  @SerialName("codeVerifier")
-  public val codeVerifier: String,
-  @SerialName("nonce")
-  public val nonce: String,
-  @SerialName("bearerTokenTargetPublicKey")
-  public val bearerTokenTargetPublicKey: String? = null,
+  @SerialName("encryptedMessage")
+  public val encryptedMessage: String,
+  @SerialName("targetPublicKey")
+  public val targetPublicKey: String,
 )
 
 @Serializable
@@ -22285,6 +23278,32 @@ public class TSetIpAllowlistInput(
 )
 
 @Serializable
+public class TSetIpAllowlistEnforcementResponse(
+  @SerialName("activity")
+  public val activity: V1Activity,
+  @SerialName("result")
+  public val result: V1SetIpAllowlistEnforcementResult,
+)
+
+@Serializable
+public class TSetIpAllowlistEnforcementBody(
+  @SerialName("timestampMs")
+  public val timestampMs: String? = null,
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("allowlistId")
+  public val allowlistId: String,
+  @SerialName("enforced")
+  public val enforced: Boolean,
+)
+
+@Serializable
+public class TSetIpAllowlistEnforcementInput(
+  @SerialName("body")
+  public val body: TSetIpAllowlistEnforcementBody,
+)
+
+@Serializable
 public class TSetOrganizationFeatureResponse(
   @SerialName("activity")
   public val activity: V1Activity,
@@ -22452,6 +23471,8 @@ public class TSolSendTransactionBody(
   public val caip2: String,
   @SerialName("recentBlockhash")
   public val recentBlockhash: String? = null,
+  @SerialName("externalSignerPubkey")
+  public val externalSignerPubkey: String? = null,
 )
 
 @Serializable
@@ -22656,6 +23677,34 @@ public class TUpdateFiatRampCredentialBody(
 public class TUpdateFiatRampCredentialInput(
   @SerialName("body")
   public val body: TUpdateFiatRampCredentialBody,
+)
+
+@Serializable
+public class TUpdateIpAllowlistRulesResponse(
+  @SerialName("activity")
+  public val activity: V1Activity,
+  @SerialName("result")
+  public val result: V1UpdateIpAllowlistRulesResult,
+)
+
+@Serializable
+public class TUpdateIpAllowlistRulesBody(
+  @SerialName("timestampMs")
+  public val timestampMs: String? = null,
+  @SerialName("organizationId")
+  public val organizationId: String,
+  @SerialName("allowlistId")
+  public val allowlistId: String,
+  @SerialName("addRules")
+  public val addRules: List<V1IpAllowlistIntentRule>,
+  @SerialName("removeRules")
+  public val removeRules: List<String>,
+)
+
+@Serializable
+public class TUpdateIpAllowlistRulesInput(
+  @SerialName("body")
+  public val body: TUpdateIpAllowlistRulesBody,
 )
 
 @Serializable
@@ -23190,6 +24239,8 @@ public data class TNOOPCodegenAnchorResponse(
   public val stamp: V1WebAuthnStamp,
   @SerialName("tokenUsage")
   public val tokenUsage: V1TokenUsage? = null,
+  @SerialName("verificationClaims")
+  public val verificationClaims: V1VerificationClaims? = null,
 )
 
 @Serializable
@@ -23233,6 +24284,34 @@ public class ProxyTGetAccountInput(
 )
 
 @Serializable
+public data class ProxyTInitOAuth2AuthenticateV2Response(
+  /**
+   * The enclave target message used to encrypt the OAuth authentication payload.
+   */
+  @SerialName("enclaveTargetMessage")
+  public val enclaveTargetMessage: String,
+  /**
+   * The credential ID to include in the encrypted payload and subsequent authentication request.
+   */
+  @SerialName("oauth2CredentialId")
+  public val oauth2CredentialId: String,
+)
+
+@Serializable
+public class ProxyTInitOAuth2AuthenticateV2Body(
+  @SerialName("clientId")
+  public val clientId: String,
+  @SerialName("encryptionSuite")
+  public val encryptionSuite: V1TransportEncryptionSuite,
+)
+
+@Serializable
+public class ProxyTInitOAuth2AuthenticateV2Input(
+  @SerialName("body")
+  public val body: ProxyTInitOAuth2AuthenticateV2Body,
+)
+
+@Serializable
 public data class ProxyTOAuth2AuthenticateResponse(
   /**
    * A Turnkey issued OIDC token to be used with the LoginWithOAuth activity
@@ -23261,6 +24340,31 @@ public class ProxyTOAuth2AuthenticateBody(
 public class ProxyTOAuth2AuthenticateInput(
   @SerialName("body")
   public val body: ProxyTOAuth2AuthenticateBody,
+)
+
+@Serializable
+public data class ProxyTOAuth2AuthenticateV2Response(
+  /**
+   * A Turnkey OIDC token bound to the nonce in the encrypted authentication payload.
+   */
+  @SerialName("oidcToken")
+  public val oidcToken: String,
+)
+
+@Serializable
+public class ProxyTOAuth2AuthenticateV2Body(
+  @SerialName("oauth2CredentialId")
+  public val oauth2CredentialId: String,
+  @SerialName("encryptedMessage")
+  public val encryptedMessage: String,
+  @SerialName("targetPublicKey")
+  public val targetPublicKey: String,
+)
+
+@Serializable
+public class ProxyTOAuth2AuthenticateV2Input(
+  @SerialName("body")
+  public val body: ProxyTOAuth2AuthenticateV2Body,
 )
 
 @Serializable
@@ -23449,6 +24553,29 @@ public class ProxyTVerifyOtpV2Body(
 public class ProxyTVerifyOtpV2Input(
   @SerialName("body")
   public val body: ProxyTVerifyOtpV2Body,
+)
+
+@Serializable
+public data class ProxyTVerifyOtpV3Response(
+  /**
+   * Enclave-signed verification token for the verified email or phone number.
+   */
+  @SerialName("verificationToken")
+  public val verificationToken: String,
+)
+
+@Serializable
+public class ProxyTVerifyOtpV3Body(
+  @SerialName("otpId")
+  public val otpId: String,
+  @SerialName("encryptedOtpBundle")
+  public val encryptedOtpBundle: String,
+)
+
+@Serializable
+public class ProxyTVerifyOtpV3Input(
+  @SerialName("body")
+  public val body: ProxyTVerifyOtpV3Body,
 )
 
 @Serializable
