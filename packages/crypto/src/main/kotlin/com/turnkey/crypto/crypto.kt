@@ -15,6 +15,7 @@ import com.turnkey.crypto.internal.hpkeEncrypt
 import com.turnkey.crypto.internal.verifyEnclaveSignature
 import com.turnkey.crypto.models.KeyFormat
 import com.turnkey.crypto.models.P256KeyPair
+import com.turnkey.crypto.models.RawMlDsa44KeyPair
 import com.turnkey.crypto.models.RawP256KeyPair
 import com.turnkey.crypto.utils.TurnkeyCryptoError
 import com.turnkey.crypto.utils.TurnkeyConstants
@@ -24,7 +25,12 @@ import org.bouncycastle.crypto.AsymmetricCipherKeyPair
 import org.bouncycastle.crypto.params.ECDomainParameters
 import org.bouncycastle.crypto.params.ECPrivateKeyParameters
 import org.bouncycastle.crypto.params.ECPublicKeyParameters
+import org.bouncycastle.crypto.generators.MLDSAKeyPairGenerator
+import org.bouncycastle.crypto.params.MLDSAKeyGenerationParameters
+import org.bouncycastle.crypto.params.MLDSAParameters
+import org.bouncycastle.crypto.params.MLDSAPrivateKeyParameters
 import java.math.BigInteger
+import java.security.SecureRandom
 import java.nio.charset.StandardCharsets
 import java.security.AlgorithmParameters
 import java.security.KeyFactory
@@ -106,6 +112,33 @@ fun generateP256KeyPair(): RawP256KeyPair{
         publicKeyUncompressed = uncompressed.toHexString(),
         publicKeyCompressed   = compressed.toHexString(),
         privateKey            = d.toHexString()
+    )
+}
+
+const val ML_DSA_44_SEED_SIZE = 32
+const val ML_DSA_44_PUBLIC_KEY_SIZE = 1312
+
+/**
+ * Generates an ML-DSA-44 key pair.
+ *
+ * @return the 32-byte seed and the 1312-byte raw public key, both hex-encoded.
+ * Register the public key with `API_KEY_CURVE_ML_DSA_44`.
+ */
+fun generateMlDsa44KeyPair(): RawMlDsa44KeyPair {
+    val generator = MLDSAKeyPairGenerator()
+    generator.init(MLDSAKeyGenerationParameters(SecureRandom(), MLDSAParameters.ml_dsa_44))
+    val privateKey = generator.generateKeyPair().private as MLDSAPrivateKeyParameters
+    val seed = privateKey.seed
+    val publicKey = privateKey.publicKey
+    if (seed == null || seed.size != ML_DSA_44_SEED_SIZE) {
+        throw TurnkeyCryptoError.InvalidPrivateLength(ML_DSA_44_SEED_SIZE, seed?.size ?: 0)
+    }
+    if (publicKey.size != ML_DSA_44_PUBLIC_KEY_SIZE) {
+        throw TurnkeyCryptoError.InvalidPublicLength(ML_DSA_44_PUBLIC_KEY_SIZE, publicKey.size)
+    }
+    return RawMlDsa44KeyPair(
+        publicKey = publicKey.toHexString(),
+        privateKey = seed.toHexString(),
     )
 }
 

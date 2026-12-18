@@ -26,3 +26,14 @@ data class P256KeyPair(
     val publicKey: ECPublicKey,
     val privateKey: ECPrivateKey,
 )
+
+/**
+ * ML-DSA-44 key pair represented as hex strings.
+ *
+ * @property publicKey 1312-byte raw public key
+ * @property privateKey 32-byte seed
+ */
+data class RawMlDsa44KeyPair(
+    val publicKey: String,
+    val privateKey: String,
+)

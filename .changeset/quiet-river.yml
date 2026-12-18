@@ -1,0 +1,6 @@
+packages:
+  crypto: minor
+  stamper: minor
+  sdk-kotlin: minor
+changelog: |-
+  Add ML-DSA-44 API key generation and stamping. `generateMlDsa44KeyPair` returns a 32-byte seed and the 1312-byte raw public key. Pass `ApiKeyAlgorithm.ML_DSA_44` to `Stamper` to stamp the raw request body with `SIGNATURE_SCHEME_TK_API_ML_DSA_44`. P-256 stays the default.

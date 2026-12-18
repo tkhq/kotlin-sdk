@@ -14,7 +14,8 @@ import java.security.MessageDigest
 class Stamper private constructor(
     private val apiPublicKey: String?,
     private val apiPrivateKey: String?,
-    private val passkeyManager: PasskeyStamper?
+    private val passkeyManager: PasskeyStamper?,
+    private val algorithm: ApiKeyAlgorithm = ApiKeyAlgorithm.P256,
 ) : RequestStamper {
     companion object {
         private var contextProvider: (() -> Context)? = null
@@ -69,8 +70,12 @@ class Stamper private constructor(
          *
          * Useful for testing or when managing keys manually.
          */
-        operator fun invoke(apiPublicKey: String, apiPrivateKey: String): Stamper {
-            return Stamper(apiPublicKey, apiPrivateKey, null)
+        operator fun invoke(
+            apiPublicKey: String,
+            apiPrivateKey: String,
+            algorithm: ApiKeyAlgorithm = ApiKeyAlgorithm.P256,
+        ): Stamper {
+            return Stamper(apiPublicKey, apiPrivateKey, null, algorithm)
         }
 
         /**
@@ -171,10 +176,19 @@ class Stamper private constructor(
     override suspend fun stamp(payload: String): Pair<String, String> {
         try {
             val payloadBytes = payload.toByteArray(Charsets.UTF_8)
-            val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
 
             return when {
+                algorithm == ApiKeyAlgorithm.ML_DSA_44 && apiPublicKey != null && apiPrivateKey != null -> {
+                    val value = ApiKeyStamper.stampMlDsa44(
+                        payload = payloadBytes,
+                        publicKeyHex = apiPublicKey,
+                        privateKeyHex = apiPrivateKey,
+                    )
+                    ApiKeyStamp.HEADER_NAME to value
+                }
+
                 apiPublicKey != null && apiPrivateKey != null -> {
+                    val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
                     val value = ApiKeyStamper.stamp(
                         payloadSha256 = digest,
                         publicKeyHex = apiPublicKey,
@@ -184,6 +198,7 @@ class Stamper private constructor(
                 }
 
                 passkeyManager != null -> {
+                    val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
                     val value = PasskeyStampBuilder.stamp(
                         payloadSha256 = digest,
                         passkeyClient = passkeyManager
