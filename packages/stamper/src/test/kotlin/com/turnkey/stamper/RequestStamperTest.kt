@@ -1,6 +1,7 @@
 package com.turnkey.stamper
 
 import com.turnkey.crypto.P256
+import com.turnkey.crypto.generateMlDsa44KeyPair
 import com.turnkey.encoding.decodeBase64Url
 import com.turnkey.encoding.decodeHex
 import com.turnkey.encoding.toHexString
@@ -80,6 +81,10 @@ class RequestStamperTest {
 
             assertEquals(ApiKeyStamp.HEADER_NAME, name)
             assertEquals(ApiKeyStamp.value(publicKeyHex, signature), value)
+            assertEquals(
+                ApiKeyStamp.value(ApiKeyAlgorithm.P256, publicKeyHex, decodeHex(signature)),
+                value,
+            )
         }
 
     @Test
@@ -89,5 +94,40 @@ class RequestStamperTest {
         // Uncompressed (04...) and short keys are not accepted.
         assertFailsWith<IllegalArgumentException> { ApiKeyStamp.value("04" + "ab".repeat(64), "3045") }
         assertFailsWith<IllegalArgumentException> { ApiKeyStamp.value("02ab", "3045") }
+    }
+
+    @Test
+    fun ml_dsa_value_matches_the_built_in_api_key_stamper() =
+        runTest {
+            val keys = generateMlDsa44KeyPair()
+            val (_, value) = Stamper(
+                apiPublicKey = keys.publicKey,
+                apiPrivateKey = keys.privateKey,
+                algorithm = ApiKeyAlgorithm.ML_DSA_44,
+            ).stamp("""{"ping":"pong"}""")
+            val signature =
+                decodeBase64Url(
+                    Json.parseToJsonElement(String(decodeBase64Url(value))).jsonObject
+                        .getValue("signature").jsonPrimitive.content,
+                )
+
+            assertEquals(
+                ApiKeyStamp.value(ApiKeyAlgorithm.ML_DSA_44, keys.publicKey, signature),
+                value,
+            )
+        }
+
+    @Test
+    fun ml_dsa_value_rejects_bad_keys_and_signatures() {
+        val publicKeyHex = "ab".repeat(1312)
+        assertFailsWith<IllegalArgumentException> {
+            ApiKeyStamp.value(ApiKeyAlgorithm.ML_DSA_44, "not hex", ByteArray(2420))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            ApiKeyStamp.value(ApiKeyAlgorithm.ML_DSA_44, "02" + "ab".repeat(32), ByteArray(2420))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            ApiKeyStamp.value(ApiKeyAlgorithm.ML_DSA_44, publicKeyHex, ByteArray(32))
+        }
     }
 }

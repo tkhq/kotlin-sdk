@@ -10,7 +10,7 @@ package com.turnkey.stamper
  * Implement this interface to sign with a key that the SDK does not hold, for
  * example a key in the Android Keystore (StrongBox or TEE) that needs a
  * biometric prompt for each signature. Use [ApiKeyStamp] to build the header
- * value from a P-256 signature:
+ * value from the API key algorithm, public key, and signature:
  *
  * ```kotlin
  * val stamper = RequestStamper { payload ->

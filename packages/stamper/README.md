@@ -87,7 +87,7 @@ val client2 = TurnkeyClient(
 
 `TurnkeyClient` accepts any `RequestStamper`. `Stamper` is one implementation. Implement the interface yourself to sign with a key that the SDK does not hold, for example an Android Keystore key in StrongBox or the TEE that needs a biometric prompt for each signature.
 
-`ApiKeyStamp` builds the `X-Stamp` header from a P-256 public key and a DER-encoded ECDSA signature over the request body:
+`ApiKeyStamp` builds the `X-Stamp` header from the API key algorithm, the registered public key, and the raw signature. The P-256 `header(publicKeyHex, signature)` helper remains for DER-encoded ECDSA signatures:
 
 ```kotlin
 val stamper = RequestStamper { payload ->

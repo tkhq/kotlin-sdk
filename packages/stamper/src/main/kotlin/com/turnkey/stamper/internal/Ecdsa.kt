@@ -3,9 +3,9 @@ package com.turnkey.stamper.internal
 import com.turnkey.crypto.P256
 import com.turnkey.encoding.decodeHex
 import com.turnkey.encoding.toHexString
-import com.turnkey.stamper.ApiKeyStamp
 import com.turnkey.stamper.utils.SignatureFormat
 import com.turnkey.stamper.utils.TurnkeyStamperError
+import java.security.MessageDigest
 import org.bouncycastle.asn1.ASN1EncodableVector
 import org.bouncycastle.asn1.ASN1Integer
 import org.bouncycastle.asn1.DERSequence
@@ -18,53 +18,57 @@ import java.math.BigInteger
 
 internal object Ecdsa {
     @Throws(TurnkeyStamperError::class)
-    fun stamp(
-        payloadSha256: ByteArray,
+    fun assertKeyPair(
         publicKeyHex: String,
         privateKeyHex: String,
-    ): String {
-        try {
-            if (payloadSha256.size != 32) throw TurnkeyStamperError.InvalidDigestLength(
-                payloadSha256.size
-            )
-
-            val dBytes = try {
-                decodeHex(privateKeyHex)
-            } catch (t: Throwable) {
-                throw TurnkeyStamperError.InvalidHexCharacter(t)
-            }
-            if (dBytes.size != 32) throw TurnkeyStamperError.InvalidPrivateKeyBytes(dBytes.size, 32)
-            val d = BigInteger(1, dBytes)
-            if (d <= BigInteger.ZERO || d >= P256.domain.n) throw TurnkeyStamperError.InvalidPrivateKey(
-                IllegalArgumentException("d bytes is invalid")
-            )
-
-            val q = P256.domain.g.multiply(d).normalize()
-            val derivedCompressedHex = q.getEncoded(true).toHexString()
-            if (!derivedCompressedHex.equals(publicKeyHex.lowercase(), ignoreCase = true)) {
-                throw TurnkeyStamperError.MismatchedPublicKey(publicKeyHex, derivedCompressedHex)
-            }
-
-            val signatureHex = sign(payloadSha256, privateKeyHex, SignatureFormat.der)
-            return ApiKeyStamp.value(publicKeyHex, signatureHex)
+    ) {
+        val dBytes = try {
+            decodeHex(privateKeyHex)
         } catch (t: Throwable) {
-            throw TurnkeyStamperError.FailedToStamp(t)
+            throw TurnkeyStamperError.InvalidHexCharacter(t)
+        }
+        if (dBytes.size != 32) throw TurnkeyStamperError.InvalidPrivateKeyBytes(dBytes.size, 32)
+        val d = BigInteger(1, dBytes)
+        if (d <= BigInteger.ZERO || d >= P256.domain.n) throw TurnkeyStamperError.InvalidPrivateKey(
+            IllegalArgumentException("d bytes is invalid")
+        )
+
+        val q = P256.domain.g.multiply(d).normalize()
+        val derivedCompressedHex = q.getEncoded(true).toHexString()
+        if (!derivedCompressedHex.equals(publicKeyHex.lowercase(), ignoreCase = true)) {
+            throw TurnkeyStamperError.MismatchedPublicKey(publicKeyHex, derivedCompressedHex)
         }
     }
 
     /**
-     * Signs a SHA-256 digest using a P-256 private key and returns the signature as hex.
+     * Signs [payload] with a P-256 private key and returns a stampable signature.
+     * The payload is hashed with SHA-256 before signing.
      */
     @Throws(TurnkeyStamperError::class)
     fun sign(
-        payloadSha256: ByteArray,
+        payload: ByteArray,
+        publicKeyHex: String,
+        privateKeyHex: String,
+    ): P256Signature {
+        assertKeyPair(publicKeyHex, privateKeyHex)
+        return P256Signature(
+            publicKeyHex = publicKeyHex,
+            bytes = decodeHex(sign(payload, privateKeyHex, SignatureFormat.der)),
+        )
+    }
+
+    /**
+     * Hashes [payload] with SHA-256, signs the digest with a P-256 private key,
+     * and returns the signature as hex.
+     */
+    @Throws(TurnkeyStamperError::class)
+    fun sign(
+        payload: ByteArray,
         privateKeyHex: String,
         format: SignatureFormat,
     ): String {
         try {
-            if (payloadSha256.size != 32) {
-                throw TurnkeyStamperError.InvalidDigestLength(payloadSha256.size)
-            }
+            val payloadSha256 = MessageDigest.getInstance("SHA-256").digest(payload)
 
             val dBytes = try {
                 decodeHex(privateKeyHex)

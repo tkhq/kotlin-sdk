@@ -191,22 +191,12 @@ class Stamper private constructor(
             val payloadBytes = payload.toByteArray(Charsets.UTF_8)
 
             return when {
-                MlDsa.supported(algorithm) && apiPublicKey != null && apiPrivateKey != null -> {
-                    val value = MlDsa.stamp(
-                        algorithm = algorithm,
+                apiPublicKey != null && apiPrivateKey != null -> {
+                    val value = ApiKeyStamper.stamp(
                         payload = payloadBytes,
                         publicKeyHex = apiPublicKey,
                         privateKeyHex = apiPrivateKey,
-                    )
-                    ApiKeyStamp.HEADER_NAME to value
-                }
-
-                apiPublicKey != null && apiPrivateKey != null -> {
-                    val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
-                    val value = ApiKeyStamper.stamp(
-                        payloadSha256 = digest,
-                        publicKeyHex = apiPublicKey,
-                        privateKeyHex = apiPrivateKey
+                        algorithm = algorithm,
                     )
                     ApiKeyStamp.HEADER_NAME to value
                 }
@@ -261,11 +251,8 @@ class Stamper private constructor(
 
             val resolvedPrivateKey = resolvePrivateKey(context = context, publicKey = publicKey)
 
-            val payloadBytes = payload.toByteArray(Charsets.UTF_8)
-            val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
-
             return ApiKeyStamper.sign(
-                digest,
+                payload.toByteArray(Charsets.UTF_8),
                 resolvedPrivateKey,
                 format
             )
