@@ -60,10 +60,11 @@ class ApiKeyStamperTest {
 
         // Payload & digest
         val payload = """{"ping":"pong"}"""
-        val digest = MessageDigest.getInstance("SHA-256").digest(payload.toByteArray())
+        val payloadBytes = payload.toByteArray()
+        val digest = MessageDigest.getInstance("SHA-256").digest(payloadBytes)
 
         // Build stamp (base64url-encoded JSON)
-        val stampB64 = ApiKeyStamper.stamp(digest, pubCompressedHex, dHex)
+        val stampB64 = ApiKeyStamper.stamp(payloadBytes, pubCompressedHex, dHex)
 
         // Decode JSON
         val jsonStr = String(decodeBase64Url(stampB64))
@@ -102,19 +103,16 @@ class ApiKeyStamperTest {
         // intentionally wrong pubkey
         val wrongPubHex = "02" + "00".repeat(32)
 
-        val digest = MessageDigest.getInstance("SHA-256").digest("x".encodeToByteArray())
-
-        val ex = assertFails { ApiKeyStamper.stamp(digest, wrongPubHex, dHex) }
+        val ex = assertFails { ApiKeyStamper.stamp("x".encodeToByteArray(), wrongPubHex, dHex) }
         assertTrue(ex is TurnkeyStamperError.FailedToStamp)
     }
 
     @Test
     fun apiKey_bad_private_hex_fails() = runTest {
-        val digest = ByteArray(32) { 7 } // any digest
         val pubHex = "02" + "11".repeat(32)
         val badPriv = "abcd" // wrong length
 
-        val ex = assertFails { ApiKeyStamper.stamp(digest, pubHex, badPriv) }
+        val ex = assertFails { ApiKeyStamper.stamp("x".encodeToByteArray(), pubHex, badPriv) }
         print(ex)
         assertTrue(ex is TurnkeyStamperError.FailedToStamp)
     }

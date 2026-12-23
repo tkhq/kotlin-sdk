@@ -8,4 +8,12 @@ package com.turnkey.stamper
 enum class ApiKeyAlgorithm {
     P256,
     ML_DSA_44,
+    ;
+
+    /** Signature scheme used in `X-Stamp` for this algorithm. */
+    fun scheme(): String =
+        when (this) {
+            P256 -> ApiKeyStamp.SCHEME
+            ML_DSA_44 -> ApiKeyStamp.ML_DSA_44_SCHEME
+        }
 }
